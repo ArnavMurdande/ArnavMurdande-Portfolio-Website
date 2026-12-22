@@ -27,7 +27,7 @@ import {
   PROJECTS,
   SKILL_CATEGORIES as categories,
 } from './data/portfolioData'
-import { reduced } from './themes'
+import { clamp, reduced } from './themes'
 import Interests from './Interests'
 import './studio.css'
 
@@ -261,7 +261,8 @@ function ProjectFile({ project, dismiss, reader }) {
     const update = () => {
       const max = el.scrollHeight - el.clientHeight
       el.dataset.more = max - el.scrollTop > 1
-      el.parentElement.style.setProperty('--read', max > 0 ? el.scrollTop / max : 1)
+      // iOS rubber-band scrolling can report offsets beyond both ends.
+      el.parentElement.style.setProperty('--read', max > 0 ? clamp(el.scrollTop / max) : 1)
     }
     const observer = new ResizeObserver(update)
     observer.observe(el)

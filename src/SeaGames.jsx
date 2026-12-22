@@ -32,6 +32,34 @@ export function Captain() {
       aria-label="Luffy gives a thumbs up, then reaches for a roast"
     >
       <img src="/worlds/captain.webp" alt="" loading="lazy" />
+      <svg
+        className="resting-hand"
+        viewBox="0 0 540 360"
+        aria-hidden="true"
+        stroke="#2b1816"
+        fill="#fcc294"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        <path fill="#b97351" stroke="none" d="M92 300L117 303L109 337H99Z" />
+        <path fill="#b11020" d="M122 302L122 338H104L115 302" stroke="none" />
+        <path d="M116 305L106 337H122" strokeWidth="1.8" fill="none" />
+        <path d="M63 294Q52 292 46 299Q33 296 26 307Q14 311 17 326L21 339C24 352 39 352 42 343C46 357 60 357 64 346C68 357 85 356 86 344C93 354 105 349 106 337L108 318Q104 304 91 297Q82 292 77 295Q71 292 63 294Z" />
+        <path d="M26 307Q38 311 42 343M46 299Q61 305 64 346M77 295Q89 306 86 344" fill="none" />
+        <path
+          d="M25 339Q30 333 36 335L38 342Q33 350 27 345ZM47 339Q53 334 59 337L60 345Q54 353 48 347ZM69 338Q76 333 82 337V345Q74 351 69 346ZM91 334Q97 331 102 334L101 341Q94 348 90 342Z"
+          fill="#ffdab1"
+          stroke="#935337"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M29 326L34 325M47 325L55 324M70 323H78M92 321L99 322"
+          fill="none"
+          stroke="#965037"
+          strokeWidth="1.5"
+        />
+      </svg>
       <div className="arm">
         <svg className="sleeve" viewBox="0 0 100 60" preserveAspectRatio="none">
           <path fill="#fcc294" d="M0 1L100 7V58L0 56Z" />
@@ -50,39 +78,63 @@ export function Captain() {
           <g className="roast" transform="rotate(14 96 186)">
             <path
               fill="#fff2cf"
-              d="M86 222L86 32C68 27 77 3 95 13C112 0 125 25 105 32V222C126 222 119 249 99 240C81 252 67 231 86 222Z"
+              d="M86 222L86 20C68 15 77 -9 95 1C112 -12 125 13 105 20V222C126 222 119 249 99 240C81 252 67 231 86 222Z"
             />
             <path fill="#dcb893" stroke="none" d="M97 31L103 28V223L111 225L97 231Z" />
-            <path
-              fill="#9d3116"
-              d="M54 42Q98 30 136 44C165 48 171 70 168 102Q167 142 128 143Q92 150 54 140Q23 132 24 90Q20 56 54 42Z"
-            />
-            <path fill="#e06420" stroke="none" d="M32 87Q23 47 84 43T158 72Q103 110 32 87Z" />
-            <path fill="#772412" d="M55 43C35 52 26 112 56 139M136 44Q167 90 128 143" strokeWidth="4" />
-            <path stroke="#ffc471" strokeWidth="6" fill="none" d="M64 55Q82 47 104 50M115 51L122 53" />
-            <path
-              stroke="#601808"
-              fill="none"
-              strokeWidth="4"
-              d="M64 94Q91 112 123 110M66 111Q85 125 119 126"
-            />
+            <g transform="translate(0 -13)">
+              <path
+                fill="#9d3116"
+                d="M54 42Q98 30 136 44C165 48 171 70 168 102Q167 142 128 143Q92 150 54 140Q23 132 24 90Q20 56 54 42Z"
+              />
+              <path fill="#e06420" stroke="none" d="M32 87Q23 47 84 43T158 72Q103 110 32 87Z" />
+              <path fill="#772412" d="M55 43C35 52 26 112 56 139M136 44Q167 90 128 143" strokeWidth="4" />
+              <path stroke="#ffc471" strokeWidth="6" fill="none" d="M64 55Q82 47 104 50M115 51L122 53" />
+              <path
+                stroke="#601808"
+                fill="none"
+                strokeWidth="4"
+                d="M64 94Q91 112 123 110M66 111Q85 125 119 126"
+              />
+            </g>
           </g>
-          <path d="M1 153Q23 155 38 140L58 126Q68 119 84 124L128 141Q142 149 135 163Q146 174 136 186Q141 201 129 208Q128 224 108 225L67 219Q53 218 41 211Q26 202 1 204" />
+          {/* The fingers wrap around the handle from behind. The thumb crosses
+              the index finger on the near side of the grip. */}
+          <path d="M0 153Q26 155 42 141Q55 130 77 135L106 143L109 206Q98 222 78 222Q57 222 39 211Q25 203 0 204" />
           <path
             stroke="none"
             fill="#bd7953"
-            d="M0 193Q35 189 56 203Q68 209 105 213Q113 215 127 208Q125 226 106 223L67 217Q53 217 41 209Q28 201 0 203Z"
+            d="M0 193C43 191 55 216 84 207L105 208Q96 220 77 220C47 220 42 199 0 203Z"
           />
+          <g transform="rotate(10 96 180)">
+            <path d="M120 195Q127 217 112 220L88 221C72 222 71 203 84 201Z" />
+            <path d="M127 178Q139 198 119 202L84 203C66 202 67 181 80 181Z" />
+            <path d="M129 156Q145 176 125 181L79 183C63 182 62 160 78 159Z" />
+            <path d="M78 137Q92 132 119 135C135 137 140 155 126 159L82 161Q68 158 78 137Z" />
+            <path
+              stroke="none"
+              fill="#cf895b"
+              d="M80 155L125 155Q120 159 82 159ZM78 176L129 175Q126 180 79 181ZM78 197L125 196Q120 201 83 201ZM83 214L116 213Q114 220 87 219Z"
+            />
+            <path
+              stroke="#a05d3c"
+              strokeWidth="1.6"
+              fill="none"
+              d="M116 145l1 6M119 166v6M115 187v5M109 207v5"
+            />
+          </g>
           <path
-            fill="none"
-            d="M135 163L98 153M136 186L99 178M129 208L92 201M45 164Q72 141 83 149L107 160Q113 171 99 175L84 173Q83 187 75 191"
+            fill="#b76a48"
+            stroke="none"
+            d="M41 151Q63 133 91 152L102 172Q97 186 81 178L66 164Q61 184 43 187Z"
           />
+          <path d="M20 152Q29 151 44 140Q56 131 74 133Q84 134 90 144L102 162C109 177 94 184 84 173L70 159L62 160Q59 176 43 181" />
           <path
-            stroke="#935337"
+            d="M89 171L83 164Q83 159 92 155L99 164Q100 171 89 171Z"
+            stroke="#8b4c34"
             strokeWidth="1.5"
-            fill="none"
-            d="M92 168L96 161Q104 161 106 168M85 185L81 191M53 154L61 150"
+            fill="#ffdbb3"
           />
+          <path d="M74 149L79 146M51 159L61 160" stroke="#a05d3c" strokeWidth="1.6" fill="none" />
         </svg>
       </div>
     </div>

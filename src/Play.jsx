@@ -178,6 +178,7 @@ function Skills({ race }) {
   const game = useRef(null)
   const running = phase === 'go'
   const [wide, expand] = useState(false)
+  const thumbs = useRef({})
   const highRes = wide && Math.max(screen.width, screen.height) > 1200
   const [best, record] = useState(() => {
     try {
@@ -302,6 +303,9 @@ function Skills({ race }) {
     return () => {
       cancelAnimationFrame(frame)
       engine?.stop()
+      for (const pad of Object.values(thumbs.current))
+        pad.buttons.forEach((el) => el.removeAttribute('data-held'))
+      thumbs.current = {}
       g.dir = 0
       g.aim = null
       g.brake = false
@@ -312,12 +316,66 @@ function Skills({ race }) {
       window.removeEventListener('blur', pause)
     }
   }, [race, running, wide])
-  function holdDirection(dir) {
-    game.current.aim = null
-    game.current.dir = dir
+  // Track each thumb separately. A slide between buttons switches directions
+  // without requiring a lift, even while the other thumb holds a pedal.
+  function controls(side, value) {
+    function press(next) {
+      const g = game.current
+      if (side === 'steer') {
+        g.aim = null
+        g.dir = next
+      } else {
+        g.brake = next === -1
+        g.turbo = next === 1
+      }
+    }
+    function setPad(pad, next) {
+      if (pad.value === next) return
+      pad.value = next
+      pad.buttons.forEach((el, i) => el.toggleAttribute('data-held', next === (i ? 1 : -1)))
+      press(next)
+    }
+    function release(e) {
+      const pad = thumbs.current[side]
+      if (pad?.id !== e.pointerId) return
+      setPad(pad, 0)
+      delete thumbs.current[side]
+    }
+    return {
+      disabled: !running,
+      onPointerDown(e) {
+        if (e.button !== 0 || thumbs.current[side]) return
+        if (e.pointerType === 'touch') e.preventDefault()
+        const button = e.currentTarget
+        button.setPointerCapture(e.pointerId)
+        const buttons = [...button.parentElement.querySelectorAll('button')]
+        const [left, right] = buttons.map((el) => el.getBoundingClientRect())
+        const pad = { buttons, id: e.pointerId, center: (left.right + right.left) / 2 }
+        thumbs.current[side] = pad
+        setPad(pad, value)
+      },
+      onPointerMove(e) {
+        const pad = thumbs.current[side]
+        if (!pad || pad.id !== e.pointerId) return
+        const offset = e.clientX - pad.center
+        if (Math.abs(offset) > 3) setPad(pad, Math.sign(offset))
+      },
+      onPointerUp: release,
+      onPointerCancel: release,
+      onLostPointerCapture: release,
+      onKeyDown(e) {
+        if (['Enter', ' '].includes(e.key)) press(value)
+      },
+      onKeyUp(e) {
+        if (['Enter', ' '].includes(e.key)) press(0)
+      },
+      onBlur() {
+        if (!thumbs.current[side]) press(0)
+      },
+    }
   }
   const steer = (e) => {
-    if (!running || (race && e.pointerType === 'mouse' && !e.buttons)) return
+    if (!running || thumbs.current.steer || (race && e.pointerType === 'mouse' && !e.buttons)) return
     const box = canvas.current.getBoundingClientRect()
     game.current.aim = ((e.clientX - box.left) / box.width) * 600
   }
@@ -356,21 +414,8 @@ function Skills({ race }) {
             {[-1, 1].map((dir) => (
               <button
                 key={dir}
-                disabled={!running}
                 aria-label={dir < 0 ? 'Steer left' : 'Steer right'}
-                onPointerDown={(e) => {
-                  if (e.pointerType === 'touch') e.preventDefault()
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                  holdDirection(dir)
-                }}
-                onLostPointerCapture={() => {
-                  if (game.current.dir === dir) holdDirection(0)
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') holdDirection(dir)
-                }}
-                onKeyUp={() => holdDirection(0)}
-                onBlur={() => holdDirection(0)}
+                {...controls('steer', dir)}
               >
                 {dir < 0 ? '←' : '→'}
               </button>
@@ -435,48 +480,13 @@ function Skills({ race }) {
           </span>
           {race && (
             <>
-              <button
-                className="race-brake"
-                disabled={!running}
-                onPointerDown={(e) => {
-                  if (e.pointerType === 'touch') e.preventDefault()
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                  game.current.brake = true
-                }}
-                onLostPointerCapture={() => (game.current.brake = false)}
-                onKeyDown={(e) => {
-                  if (['Enter', ' '].includes(e.key)) game.current.brake = true
-                }}
-                onKeyUp={() => (game.current.brake = false)}
-                onBlur={() => (game.current.brake = false)}
-              >
+              <button className="race-brake" {...controls('pedals', -1)}>
                 <Disc3 size={17} /> Brake
               </button>
+              <button {...controls('pedals', 1)}>
+                <ChevronsUp size={18} /> Boost
+              </button>
             </>
-          )}
-          {race && (
-            <button
-              disabled={!running}
-              onPointerDown={(e) => {
-                if (e.pointerType === 'touch') e.preventDefault()
-                e.currentTarget.setPointerCapture(e.pointerId)
-                game.current.turbo = true
-              }}
-              onLostPointerCapture={() => {
-                game.current.turbo = false
-              }}
-              onKeyDown={(e) => {
-                if (['Enter', ' '].includes(e.key)) game.current.turbo = true
-              }}
-              onKeyUp={() => {
-                game.current.turbo = false
-              }}
-              onBlur={() => {
-                game.current.turbo = false
-              }}
-            >
-              <ChevronsUp size={18} /> Boost
-            </button>
           )}
         </div>
       </div>

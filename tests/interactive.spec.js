@@ -221,3 +221,81 @@ test('fullscreen engine produces audio and mutes independently', async ({ page }
   await page.getByLabel('Enable game sounds').click()
   await expect.poll(volume).toBeGreaterThan(0.001)
 })
+
+test('landscape driving allows a steering slide while the second thumb holds boost', async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 800, height: 368 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  await page.goto('/#race')
+  await page.getByLabel('Expand race').tap()
+  await page.locator('.pg-readout button').tap()
+  const left = page.getByLabel('Steer left'),
+    right = page.getByLabel('Steer right'),
+    boost = page.getByRole('button', { name: 'Boost' })
+  const point = async (el, id) => {
+    const { x, y, width, height } = await el.boundingBox()
+    expect(width).toBeGreaterThanOrEqual(44)
+    expect(height).toBeGreaterThanOrEqual(44)
+    return { x: x + width / 2, y: y + height / 2, id }
+  }
+  const l = await point(left, 1),
+    r = await point(right, 1),
+    gas = await point(boost, 2)
+  expect(l.x).toBeLessThan(r.x)
+  expect(l.y).toBeCloseTo(r.y, 1)
+  expect(l.y).toBeCloseTo(gas.y, 1)
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await touch('touchStart', l)
+  await touch('touchStart', l, gas)
+  await expect(left).toHaveAttribute('data-held', '')
+  await expect(boost).toHaveAttribute('data-held', '')
+  await touch('touchMove', r, gas)
+  await expect(right).toHaveAttribute('data-held', '')
+  await expect(left).not.toHaveAttribute('data-held', '')
+  await expect(boost).toHaveAttribute('data-held', '')
+  await touch('touchEnd')
+  await expect(page.locator('.race-wide [data-held]')).toHaveCount(0)
+  await page.close()
+})
+test('project progress is bounded even during elastic scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 368, height: 690 })
+  await page.goto('/#lily')
+  await page.getByText('LLMDEX', { exact: true }).click()
+  const sizes = await page.locator('.am-file-body').evaluate((el) => {
+    const bar = el.parentNode.querySelector('.am-file-bar')
+    return [-0.12, 0.5, 1.22].map((ratio) => {
+      Object.defineProperty(el, 'scrollTop', {
+        configurable: true,
+        value: ratio * (el.scrollHeight - el.clientHeight),
+      })
+      el.dispatchEvent(new Event('scroll'))
+      delete el.scrollTop
+      return getComputedStyle(bar).backgroundSize.split(',')[0]
+    })
+  })
+  expect(sizes).toEqual(['0% 2px', '50% 2px', '100% 2px'])
+})
+test('the spinning compass keeps all six numerals on opaque faces', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 368, height: 690 })
+  await page.goto('/#voyage')
+  const dial = page.locator('.w-instrument')
+  await dial.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.locator('.w-drag').click()
+  const faces = await dial.locator('.w-bearings button').evaluateAll((buttons) =>
+    buttons.map((b) => {
+      const s = getComputedStyle(b)
+      return [b.textContent, s.transitionDuration, s.backgroundColor]
+    }),
+  )
+  expect(faces.map((f) => f[0])).toEqual(['01', '02', '03', '04', '05', '06'])
+  for (const [, duration, color] of faces) {
+    expect(duration).toBe('0s')
+    expect(color).toMatch(/^rgb\(/)
+  }
+  await expect(dial.locator('[aria-pressed=true]')).toHaveCount(1)
+})

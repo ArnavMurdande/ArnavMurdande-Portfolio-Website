@@ -841,7 +841,9 @@
 }
 .am-file-bar {
   position: relative;
-  border-bottom: 1px solid #354ea32e;
+  background:
+    linear-gradient(var(--accent) 0 0) left bottom / calc(100% * var(--read, 0)) 2px no-repeat,
+    linear-gradient(#354ea32e 0 0) left bottom / 100% 1px no-repeat;
   padding-bottom: 0.6em;
   margin-bottom: 0.48em;
   gap: 0.7em;
@@ -856,15 +858,6 @@
   min-height: 1.65em;
   color: #384baa;
   font-weight: 630;
-}
-.am-file-bar::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(var(--read, 0));
-  transform-origin: left;
 }
 .am-file-body {
   overflow: auto;

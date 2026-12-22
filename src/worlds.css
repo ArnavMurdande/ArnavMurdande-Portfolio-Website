@@ -489,6 +489,7 @@
 }
 .w-instrument {
   position: relative;
+  isolation: isolate;
   width: min(100%, 540px);
   aspect-ratio: 1;
   margin: auto;
@@ -523,7 +524,7 @@
 }
 .w-heading-strip {
   position: absolute;
-  top: 96%;
+  top: 101%;
   left: 50%;
   translate: -50%;
   white-space: nowrap;
@@ -542,6 +543,11 @@
   margin-left: 0.8em;
 }
 .worlds.w-voyage .w-bearings button {
+  /* Keep a solid face behind each numeral while only the needle moves. */
+  background: radial-gradient(at 35% 20%, #ffffcb, #f9d472, #c37f28) #f5c862;
+  color: #361909;
+  border-color: #6f3514;
+  transition: none;
   font: 400 clamp(17px, 4.4cqi, 26px)/1 var(--display);
   width: clamp(35px, 11cqi, 62px);
   pointer-events: auto;
@@ -625,7 +631,14 @@
   rotate: var(--angle);
   transform: translateY(var(--radius)) rotate(calc(-1 * var(--angle)));
 }
+.worlds.w-voyage .w-bearings button[aria-pressed='true'] {
+  background: radial-gradient(at 35% 20%, #cf4428, #962012) #a32a15;
+  border-color: #602414;
+  color: white;
+  outline: 2px solid #fff1be;
+}
 .w-bearings {
+  z-index: 2;
   --radius: -43cqi;
   pointer-events: none;
   container-type: inline-size;
@@ -636,7 +649,7 @@
 .w-coins button {
   padding: 7px;
 }
-.w-voyage .w-choices button:is(:hover, [aria-pressed='true']),
+.w-voyage .w-choices:not(.w-bearings) button:is(:hover, [aria-pressed='true']),
 .w-voyage .w-turn button:hover,
 .w-voyage .pursuits button:hover {
   background: #b63d27;
@@ -1340,8 +1353,8 @@ main:is([inert], .leaving) .w-road {
     margin-inline: auto;
   }
   .w-instrument {
-    width: min(100%, 410px);
-    margin-bottom: 30px;
+    width: min(94%, 410px);
+    margin-bottom: 44px;
   }
   .w-voyage h2 {
     font-size: clamp(2.6rem, 12vw, 4.8rem);

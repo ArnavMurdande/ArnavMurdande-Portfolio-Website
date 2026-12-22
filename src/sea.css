@@ -63,7 +63,14 @@
   aspect-ratio: 1.5;
   pointer-events: none;
 }
+.deckhand .resting-hand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .deckhand img {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%, 22% 86%, 19% 86%, 14% 83%, 8% 84%, 0 84%);
   display: block;
   width: 100%;
   height: 100%;
@@ -113,10 +120,23 @@
   @keyframes pose {
     0%,
     86% {
-      clip-path: none;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%, 22% 86%, 19% 86%, 14% 83%, 8% 84%, 0 84%);
     }
     24% {
-      clip-path: polygon(0 0, 62.6% 0, 62.6% 70%, 69% 75%, 69% 94%, 55% 100%, 0 100%);
+      clip-path: polygon(
+        0 0,
+        62.6% 0,
+        62.6% 70%,
+        69% 75%,
+        69% 94%,
+        55% 100%,
+        22% 100%,
+        22% 86%,
+        19% 86%,
+        14% 83%,
+        8% 84%,
+        0 84%
+      );
     }
   }
   @keyframes snatch {
