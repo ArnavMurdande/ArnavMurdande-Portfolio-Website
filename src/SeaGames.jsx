@@ -473,16 +473,19 @@ export function SeaGame({ siege }) {
         set('Resume')
         return
       }
-      paintSea(c, g, Math.min(0.04, (t - last) * 0.001))
+      paintSea(c, g, Math.max(0, Math.min(0.04, (t - last) * 0.001)))
       last = t
       if (g.time >= 25) set('Replay')
       else frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     const pause = () => set('Resume')
-    const watch = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) pause()
-    })
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio < 0.4) pause()
+      },
+      { threshold: 0.4 },
+    )
     watch.observe(ref.current)
     window.addEventListener('blur', pause)
     return () => {
@@ -509,6 +512,7 @@ export function SeaGame({ siege }) {
         <b>{siege ? 'Fleet breaker' : 'Orchard rush'}</b>
         <button
           onClick={() => {
+            if (!running) ref.current.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' })
             if (state === 'Play' || state === 'Replay') game.current = setup(siege)
             set(running ? 'Resume' : 'Pause')
           }}

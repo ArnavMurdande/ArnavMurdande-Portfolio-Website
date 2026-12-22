@@ -1554,7 +1554,7 @@ main:is([inert], .leaving) .w-road {
 .w-salon .w-pens {
   margin: 10px auto 0;
 }
-.w-salon button[aria-pressed] {
+.w-salon > div > button[aria-pressed] {
   display: flex;
   gap: 5px;
   width: auto;

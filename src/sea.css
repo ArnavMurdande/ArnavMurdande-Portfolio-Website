@@ -25,10 +25,10 @@
   outline: 3px solid;
 }
 .crew-sticker {
-  width: clamp(95px, 11vw, 158px);
+  width: clamp(88px, 10vw, 152px);
   aspect-ratio: 1;
   position: absolute;
-  right: -4%;
+  right: 0;
   top: 0;
   translate: 0 -56%;
   background: url(/worlds/crew.webp) left center/200% auto no-repeat;

@@ -56,8 +56,14 @@ function segment(c, stroke, i) {
 }
 function Layer({ lines, add, config, drawing }) {
   const ref = useRef(),
-    current = useRef()
+    current = useRef(),
+    rendered = useRef(null)
   useLayoutEffect(() => {
+    // The last pointer stroke is already on the canvas. Replay only for undo, redo or mount.
+    if (rendered.current && rendered.current === lines.at(-1)) {
+      rendered.current = null
+      return
+    }
     const c = ref.current.getContext('2d')
     c.clearRect(0, 0, edge, edge)
     for (const stroke of lines) stroke.points.forEach((_, i) => segment(c, stroke, i))
@@ -81,6 +87,7 @@ function Layer({ lines, add, config, drawing }) {
     if (current.current?.id !== e.pointerId) return
     const line = current.current
     current.current = null
+    rendered.current = line
     add(line)
   }
   return (
@@ -102,10 +109,9 @@ function Layer({ lines, add, config, drawing }) {
     />
   )
 }
-function Desk({ src, title, image, large, drawing }) {
+function Desk({ src, title, image, large, drawing, config, change }) {
   const [lines, set] = useState(() => read(src)),
     [redo, stash] = useState([])
-  const [config, change] = useState({ tool: 0, color: pigments[0], width: 22 })
   const [temporary, warn] = useState(false)
   const patch = (values) => change({ ...config, ...values })
   function save(next, history = []) {
@@ -199,7 +205,19 @@ export function Painting({ src, title, turn }) {
     [large, zoom] = useState(false)
   const image = useRef(),
     dialog = useRef()
-  const desk = <Desk key={src} title={title} image={image} src={src} large={large} drawing={drawing} />
+  const [config, change] = useState({ tool: 0, color: pigments[0], width: 22 })
+  const desk = (
+    <Desk
+      config={config}
+      change={change}
+      key={src}
+      title={title}
+      image={image}
+      src={src}
+      large={large}
+      drawing={drawing}
+    />
+  )
   const paint = (
     <button aria-pressed={drawing} onClick={() => draw(!drawing)}>
       <Brush size={16} />

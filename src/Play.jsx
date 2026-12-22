@@ -285,6 +285,8 @@ function Skills({ race }) {
     game.current.aim = ((e.clientX - box.left) / box.width) * 600
   }
   function toggle() {
+    if (race && !running && !wide)
+      canvas.current.closest('.pg-machine').scrollIntoView({ block: 'center', behavior: 'instant' })
     if (phase === 'end') {
       game.current = initRun(race)
       setFound([])

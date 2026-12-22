@@ -37,6 +37,14 @@ function App() {
     history.replaceState(null, '', '#' + id)
   }
   useLayoutEffect(() => {
+    const followLink = () => {
+      const id = location.hash.slice(1)
+      if (Object.hasOwn(themes, id)) select(id)
+    }
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [])
+  useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [revision])
   const Content = theme === 'lily' ? Studio : ['arcade', 'race'].includes(theme) ? Play : Worlds

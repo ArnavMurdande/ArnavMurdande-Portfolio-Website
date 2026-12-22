@@ -24,6 +24,13 @@ test('the same drawing survives Finish, Enlarge, changing rooms and reload', asy
   await s.getByText('Finish').click()
   await s.getByText('Enlarge').click()
   await expect(s.locator('dialog .w-scribble')).toBeVisible()
+  await s.locator('dialog').getByText('Paint', { exact: true }).click()
+  await expect(s.locator('dialog').getByLabel('Pencil', { exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(s.locator('dialog').getByLabel('Cobalt')).toHaveAttribute('aria-pressed', 'true')
+  await s.locator('dialog').getByText('Finish').click()
   expect(await ink()).toBe(true)
   await page.keyboard.press('Escape')
   await s.getByRole('button', { name: 'Next · Skills' }).click()
@@ -95,4 +102,43 @@ test('Mumbai rider remains attached to the viewport after scrolling', async ({ p
     expect(box.y + box.height).toBeCloseTo(800, 0)
     expect(await rider.locator('.trouser').first().getAttribute('d')).not.toContain('NaN')
   }
+})
+
+test('phone games centre on launch and pause away from the viewport', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  await page.goto('/#voyage')
+  for (const id of ['education', 'awards']) {
+    const box = page.locator('#' + id + ' .sea-box')
+    await box.getByRole('button', { name: 'Play' }).tap()
+    await expect(box.locator('canvas')).toBeInViewport({ ratio: 0.98 })
+    await box.locator('canvas').tap()
+    await page.locator('#credentials .pearl-grid').scrollIntoViewIfNeeded()
+    await expect(box.getByRole('button', { name: 'Resume' })).toBeVisible()
+  }
+  await page.goto('/#race')
+  await page.locator('.pg-readout button').first().tap()
+  await page.getByLabel('Expand race').tap()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(page.locator('.race-wide canvas')).toBeInViewport({ ratio: 0.98 })
+  await page.getByLabel('Exit large race').tap()
+  await context.close()
+})
+
+test('painting motion appears after settling and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#impasto')
+  const layer = page.locator('#hero .w-glints')
+  test.skip(
+    !(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'))),
+    'WebGL unavailable',
+  )
+  await expect(layer).toHaveCSS('opacity', '0.94', { timeout: 8000 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(layer).toHaveCSS('opacity', '0')
 })

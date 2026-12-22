@@ -138,14 +138,15 @@ export default function Glints({ image }) {
       }
       if (t - last >= 32) {
         paint.draw(t)
+        if (!last) canvas.style.opacity = '.94'
         last = t
-        canvas.style.opacity = '.94'
       }
       frame = requestAnimationFrame(draw)
     }
     function refresh() {
       clearTimeout(timer)
       cancelAnimationFrame(frame)
+      last = 0
       canvas.style.opacity = '0'
       if (!visible || motion.matches || document.hidden || !img.naturalWidth) return
       timer = setTimeout(() => {
