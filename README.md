@@ -45,7 +45,7 @@ Click the **four-square button** in the navbar or scroll past **Interests** to d
 | **Van Gogh** | [`/#impasto`](https://arnav-murdande-portfolio-website.vercel.app/#impasto) | Pick pigments, pause for animated brushstrokes, paint directly over the canvas, and enlarge your piece. Drawings save locally in your browser. |
 | **Mumbai** | [`/#mumbai`](https://arnav-murdande-portfolio-website.vercel.app/#mumbai) | Illustrated city transport, landmarks, Indian travel passes, and a timed cycling postman cameo. |
 | **Arcade** | [`/#arcade`](https://arnav-murdande-portfolio-website.vercel.app/#arcade) | Play **Vault Run** on the **AM Pocket** console under Side Quests — desktop supports mouse aim (with Pointer Lock & `Esc` pause), `WASD`, and `Space`; mobile expands with D-pad + `A` controls. |
-| **Jujutsu** | [`/#sorcery`](https://arnav-murdande-portfolio-website.vercel.app/#sorcery) | Dark eclipse styling with interactive sigils and seals across all seven portfolio sections. |
+| **Jujutsu** | [`/#sorcery`](https://arnav-murdande-portfolio-website.vercel.app/#sorcery) | Choose the Jujutsu card for the short intro, or use this link to start at the shrine. Hold text or artwork to slash it. Scroll past Divine Flame to reveal Shibuya, then reselect the card to replay. The lower-left button controls the soundtrack. |
 
 ---
 

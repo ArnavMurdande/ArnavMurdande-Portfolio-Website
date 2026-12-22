@@ -1,0 +1,669 @@
+.theme-sorcery .dock-wrap .dock {
+  background: linear-gradient(105deg, #09040487, #3c100e4a 70%, #14080878);
+  border-color: #ffcfc448;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 6px 30px #0003;
+}
+.theme-sorcery .dock-wrap .dock > :not(.mark) {
+  background: #13010052;
+}
+.jj-domain {
+  position: relative;
+  color: #faeee6;
+  background: #060404;
+  isolation: isolate;
+  --display: 'AM Anton', Impact, sans-serif;
+  --accent: #ff4940;
+}
+.jj-domain[data-lost='true'] {
+  background: #000;
+}
+.jj-domain[data-lost='true'] > * {
+  visibility: hidden;
+}
+.jj-hero {
+  height: 162svh;
+}
+.jj-stage {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  text-align: center;
+  background: #000;
+}
+.jj-temple {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0009, transparent 25%, transparent 62%, #000 99%),
+    url('/domain/shrine.webp') center 52% / cover;
+  animation: jj-awaken 1.6s ease-out both;
+}
+@keyframes jj-awaken {
+  from {
+    opacity: 0;
+    scale: 1.07;
+  }
+}
+.jj-inscription {
+  position: absolute;
+  top: 42%;
+  left: 6%;
+  width: 88%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transform: translateY(-45%);
+  color: #ffdfcd;
+  font: 700 clamp(15px, 1.45vw, 29px)/1.3 serif;
+  letter-spacing: 0.45em;
+  text-shadow:
+    0 0 4px black,
+    0 0 10px #260000;
+}
+.jj-inscription span {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  writing-mode: vertical-rl;
+}
+.jj-inscription span:before,
+.jj-inscription span:after {
+  content: '';
+  height: 7svh;
+  width: 1px;
+  background: linear-gradient(transparent, #ff493f);
+}
+.jj-inscription span:after {
+  rotate: 180deg;
+}
+.jj-seal {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(18svh, 19vw);
+  mix-blend-mode: screen;
+  clip-path: polygon(7% 0, 99% 0, 99% 96%, 7% 96%);
+  filter: sepia(0.32) drop-shadow(0 0 4px #821108);
+}
+.jj-name {
+  position: absolute;
+  top: 70%;
+  left: 50%;
+  width: min(96vw, 760px);
+  translate: -50% -5%;
+  text-align: center;
+}
+.jj-name h1,
+.jj-name p {
+  opacity: var(--text, 1);
+}
+.jj-name h1 {
+  font:
+    400 clamp(28px, min(4vw, 6.8svh), 64px)/1.15 'AM Cinzel',
+    Georgia,
+    serif;
+}
+.jj-name p {
+  font:
+    500 clamp(12px, 1.18vw, 19px)/1.5 'Inter Variable',
+    sans-serif;
+  color: #f9dcd0;
+  margin-top: 7px;
+}
+.jj-name canvas {
+  position: absolute;
+  left: 0;
+  top: -100%;
+  height: 300%;
+  width: 100%;
+  pointer-events: none;
+}
+.jj-stage .down-hint {
+  bottom: max(3svh, env(safe-area-inset-bottom));
+  font: 600 11px/1.3 monospace;
+  letter-spacing: 0.16em;
+  color: #f6b3a3;
+  text-transform: uppercase;
+  min-height: 44px;
+  justify-content: center;
+}
+.jj-rail {
+  position: fixed;
+  right: max(6px, env(safe-area-inset-right));
+  top: 30%;
+  height: 40%;
+  width: 4px;
+  z-index: 40;
+  background: #eee4da22;
+  clip-path: polygon(50% 0, 100% 9%, 100% 91%, 50% 100%, 0 91%, 0 9%);
+  pointer-events: none;
+}
+.jj-rail i {
+  display: block;
+  width: 100%;
+  height: 20%;
+  background: #c1bcb4;
+  clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%);
+}
+.jj-chapter {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  padding: clamp(112px, 15svh, 175px) 0 clamp(92px, 12svh, 150px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.jj-chapter:before,
+.jj-chapter:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.jj-chapter:before {
+  background: radial-gradient(
+    ellipse at 24% 50%,
+    color-mix(in srgb, var(--accent) 18%, transparent),
+    transparent 66%
+  );
+}
+.jj-chapter:nth-of-type(even):before {
+  transform: scaleX(-1);
+}
+.jj-chapter:after {
+  background: repeating-linear-gradient(120deg, transparent 0 4px, #fff1 5px, transparent 6px);
+  opacity: 0.16;
+  mask-image: linear-gradient(transparent, black, transparent);
+}
+.jj-spread {
+  width: min(86vw, 1340px);
+  margin: auto;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7%;
+  --mask: 0;
+}
+.jj-ink {
+  min-width: 0;
+  position: relative;
+}
+.jj-chapter:nth-of-type(even) .jj-art {
+  order: 2;
+}
+.jj-label,
+.jj-guide,
+.jj-art figcaption,
+.jj-change button {
+  font: 600 clamp(11px, 0.89vw, 14px)/1.4 monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.jj-label,
+.jj-guide,
+.jj-art figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.jj-label b,
+.jj-art figcaption b,
+.jj-ink .w-meta,
+.jj-guide svg {
+  color: var(--accent);
+}
+.jj-label i {
+  height: 1px;
+  width: 44px;
+  background: currentColor;
+}
+.jj-ink h2 {
+  font: 400 clamp(58px, 6.8vw, 117px)/1.03 var(--display);
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  margin: 20px 0 clamp(22px, 4svh, 45px);
+  text-wrap: balance;
+  transform: skew(-5deg);
+  transform-origin: bottom left;
+  color: #fff2e9;
+}
+.jj-ink h3 {
+  font:
+    700 clamp(24px, 2.1vw, 37px)/1.14 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  margin: 10px 0 14px;
+}
+.jj-ink article {
+  font-size: clamp(15px, 1.13vw, 19px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.jj-ink article p {
+  margin: 12px 0;
+  color: #dfd4cf;
+}
+.jj-ink article a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 20px 0 0;
+  font-weight: 650;
+  border-bottom: 1px solid var(--accent);
+}
+.jj-ink .w-gear {
+  font: 500 0.85em/1.55 monospace;
+}
+.jj-ink .w-meta {
+  font-size: 0.78em;
+}
+.jj-ink summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 650;
+}
+.jj-ink .pursuits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+.jj-ink .pursuits button {
+  min-height: 58px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+  border-bottom: 1px solid #ffffff40;
+  text-align: left;
+}
+.jj-ink .pursuits button:hover {
+  color: var(--accent);
+}
+.jj-ink .pursuits svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.jj-guide {
+  color: #cbb9af;
+  letter-spacing: 0.055em;
+  font-size: 11px;
+  margin-top: 32px;
+}
+.jj-change,
+.jj-dots {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.jj-change {
+  width: min(100%, 480px);
+  margin-top: clamp(22px, 4svh, 40px);
+  gap: 4px;
+}
+.jj-change button {
+  height: 44px;
+  min-width: 0;
+  letter-spacing: 0;
+}
+.jj-change > button {
+  flex: 0 0 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f6eee959;
+}
+.jj-change > button:hover {
+  background: #ffede4;
+  color: #150808;
+}
+.jj-change svg {
+  width: 19px;
+}
+.jj-dots {
+  flex: 1;
+  justify-content: center;
+}
+.jj-dots button {
+  flex: 1;
+  max-width: 45px;
+  color: #b3a6a3;
+  position: relative;
+}
+.jj-dots button[aria-pressed='true'],
+.jj-dots button:hover {
+  color: var(--accent);
+}
+.jj-dots button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  inset: 90% 16% auto;
+  height: 2px;
+  transform: rotate(-13deg);
+  background: currentColor;
+}
+
+.jj-art {
+  position: relative;
+  width: min(100%, 70svh);
+  margin: 0;
+  justify-self: center;
+}
+.jj-mask {
+  position: relative;
+  aspect-ratio: 1;
+  clip-path: polygon(
+    calc(11% + 29% * var(--mask)) calc(6% + 14% * var(--mask)),
+    calc(100% - 26% * var(--mask)) 0,
+    calc(92% - 25% * var(--mask)) calc(94% - 22% * var(--mask)),
+    calc(0% + 21% * var(--mask)) 100%
+  );
+}
+.jj-mask:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(165deg, transparent 64%, #09000088);
+}
+.jj-portrait {
+  position: absolute;
+  inset: -0.4%;
+  background-repeat: no-repeat;
+  display: block;
+}
+.jj-art figcaption {
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-right: 4%;
+}
+.jj-art figcaption b {
+  font: 700 16px serif;
+  letter-spacing: 0.2em;
+}
+.jj-chapter#education .jj-mask {
+  clip-path: polygon(
+    calc(4% + 36% * var(--mask)) calc(0% + 17% * var(--mask)),
+    calc(100% - 24% * var(--mask)) calc(4% + 3% * var(--mask)),
+    calc(96% - 31% * var(--mask)) calc(100% - 20% * var(--mask)),
+    calc(0% + 16% * var(--mask)) 96%
+  );
+}
+.jj-chapter#education .jj-portrait {
+  scale: calc(1 + var(--mask) * 0.38);
+}
+.jj-chapter#interests .jj-mask {
+  aspect-ratio: 1.82;
+}
+.jj-chapter#interests .jj-spread {
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+}
+.jj-chapter#interests .jj-art {
+  width: 108%;
+  max-width: none;
+}
+.jj-chapter#interests .jj-furnace {
+  background-position: center 66% !important;
+  background-size: 104% !important;
+}
+.jj-seals {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 67svh;
+}
+.jj-sign {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  background: #090404;
+  border: 1px solid #e598832f;
+  aspect-ratio: 1;
+  transform: skew(-4deg);
+  position: relative;
+}
+.jj-sign:before,
+.jj-sign:after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: solid var(--accent);
+  opacity: 0.75;
+}
+.jj-sign:before {
+  left: -1px;
+  top: -1px;
+  border-width: 1px 0 0 1px;
+}
+.jj-sign:after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 1px 1px 0;
+}
+.jj-sign i {
+  display: block;
+  clip-path: inset(0 3%);
+  width: 60%;
+  aspect-ratio: 1;
+  background: url('/domain/signs.webp') 0 0 /600% 400%;
+  mix-blend-mode: screen;
+  filter: sepia(0.3);
+  transform: skew(4deg);
+}
+.jj-sign strong {
+  font-size: clamp(14px, 1.3vw, 21px);
+  transform: skew(4deg);
+}
+.jj-sign:hover {
+  background: #310606;
+}
+.jj-streaks,
+.jj-fire,
+.jj-white {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+.jj-streaks i,
+.jj-blade {
+  position: absolute;
+  left: -40vw;
+  width: 180vw;
+  height: 3px;
+  background: var(--ink);
+  clip-path: polygon(0 100%, 48% 0, 100% 45%, 57% 100%);
+  rotate: var(--cut);
+  animation: jj-slash 1.54s ease-out both;
+}
+.jj-blade {
+  position: fixed;
+  --cut: -10deg;
+  --ink: #ff4232;
+  height: 6px;
+  z-index: 36;
+  animation-duration: 0.55s;
+  pointer-events: none;
+}
+@keyframes jj-slash {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.68;
+    transform: scaleX(0.84);
+  }
+  24% {
+    opacity: 0.31;
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleY(0.12);
+    opacity: 0;
+  }
+}
+[data-cleaved='true'] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.jj-fuse {
+  height: 14svh;
+  background: #060404;
+}
+.jj-fire,
+.jj-white {
+  z-index: 140;
+  pointer-events: auto;
+  touch-action: none;
+}
+.jj-white {
+  background: white;
+  animation: jj-cool 1.9s ease-in-out both;
+}
+@keyframes jj-cool {
+  0%,
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 800px) {
+  .jj-stage .down-hint {
+    font-size: 10px;
+  }
+  .jj-temple {
+    background-size:
+      auto 100%,
+      auto 77%;
+    background-repeat: no-repeat;
+    background-position:
+      center,
+      center 37%;
+    mask-image: linear-gradient(transparent, #000 18%, #000 74%, transparent);
+  }
+  .jj-seal {
+    width: min(30vw, 14svh);
+    top: 46%;
+  }
+  .jj-inscription {
+    top: 39%;
+    left: 5%;
+    width: 90%;
+    font-size: 13px;
+  }
+  .jj-inscription span {
+    gap: 0.5em;
+  }
+  .jj-name {
+    top: 68%;
+  }
+  .jj-name h1 {
+    font-size: clamp(26px, 7.9vw, 46px);
+  }
+  .jj-chapter {
+    padding: 98px 0 78px;
+  }
+  .jj-spread,
+  .jj-chapter#interests .jj-spread {
+    width: min(86vw, 520px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+  .jj-chapter .jj-spread .jj-art {
+    width: min(84%, 45svh);
+    margin: auto;
+    order: 0;
+  }
+  .jj-chapter#interests .jj-art {
+    width: 100%;
+  }
+  .jj-art figcaption {
+    font-size: 10px;
+    margin-top: 5px;
+  }
+  .jj-art figcaption b {
+    font-size: 13px;
+  }
+  .jj-ink h2 {
+    font-size: clamp(40px, 10.5vw, 68px);
+    margin: 10px 0 20px;
+  }
+  .jj-ink h3 {
+    font-size: clamp(22px, 5.8vw, 32px);
+  }
+  .jj-ink article {
+    font-size: 15px;
+  }
+  .jj-change {
+    margin-top: 16px;
+  }
+  .jj-seals {
+    order: -1;
+    align-self: center;
+    width: min(96%, 46svh);
+    gap: 7px;
+  }
+  .jj-sign {
+    gap: 6px;
+  }
+  .jj-sign strong {
+    font-size: 13px;
+  }
+  .jj-guide {
+    margin-top: 18px;
+    font-size: 10px;
+  }
+  .jj-dots button {
+    font-size: 11px;
+  }
+  .jj-ink .pursuits button {
+    font-size: 14px;
+    min-height: 50px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .jj-stage .down-hint span,
+  .jj-inscription {
+    display: none;
+  }
+  .jj-name {
+    top: 67%;
+  }
+  .jj-name p {
+    margin-top: 0;
+  }
+  .jj-stage .down-hint {
+    bottom: 0;
+  }
+  .jj-temple {
+    background-size: cover;
+    background-position: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jj-temple {
+    animation: none;
+  }
+  .jj-hero {
+    height: 100svh;
+  }
+  .jj-white {
+    animation-duration: 0.25s;
+  }
+}

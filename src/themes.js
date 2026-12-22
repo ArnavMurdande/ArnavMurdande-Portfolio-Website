@@ -8,6 +8,7 @@ export const themes = {
   mumbai: 'Mumbai',
 }
 export function artwork(theme, exit = false) {
+  if (theme === 'sorcery') return '/domain/shibuya.webp'
   if (theme === 'lily') return '/art/porcelain.webp'
   if (exit && ['impasto', 'mumbai', 'arcade'].includes(theme)) return '/art/' + theme + '-exit.webp'
   if (theme === 'impasto') return '/art/impasto-tile.webp'

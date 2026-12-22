@@ -8,6 +8,7 @@ import { themes, moveTo } from './themes'
 import { Entrance, Cover } from './Entrance'
 import { Welcome, Dock } from './Chrome'
 import Gallery from './Gallery'
+import DomainIntro from './DomainIntro'
 import Music from './Music'
 const Studio = lazy(() => import('./Studio'))
 const Worlds = lazy(() => import('./Worlds'))
@@ -28,7 +29,14 @@ function App() {
             document.querySelector('.studio-stage').offsetHeight,
         )
       : moveTo(0)
-  function select(id) {
+  const [film, setFilm] = useState(null)
+  const [ending, setEnding] = useState('ready')
+  const shrine = theme === 'sorcery'
+  const locked = Boolean(film) || ending === 'burn' || ending === 'reveal'
+  function select(id, frame = null) {
+    setFilm(id === 'sorcery' ? frame : null)
+    setEnding('ready')
+    setAtEnd(false)
     choose(id)
     setIntro(false)
     showDock(true)
@@ -49,24 +57,36 @@ function App() {
   }, [revision])
   const Content = theme === 'lily' ? Studio : ['arcade', 'race'].includes(theme) ? Play : Worlds
   return (
-    <div className={'portfolio theme-' + theme}>
+    <div className={'portfolio theme-' + theme} data-ending={shrine ? ending : undefined}>
+      {film && <DomainIntro key={'film-' + revision} frame={film} finish={() => setFilm(null)} />}
       <Welcome />
-      <Dock show={docked && !grid && !atEnd} openGrid={() => setGrid(true)} home={home} />
-      <Music />
-      <main key={revision} inert={grid} className={atEnd ? 'leaving' : ''}>
-        {intro ? <Entrance showDock={showDock} openGrid={() => setGrid(true)} /> : <Cover theme={theme} />}
+      <Dock show={docked && !grid && !atEnd && !locked} openGrid={() => setGrid(true)} home={home} />
+      {!film && <Music />}
+      <main key={revision} inert={grid || Boolean(film)} className={atEnd ? 'leaving' : ''}>
+        {shrine ? null : intro ? (
+          <Entrance showDock={showDock} openGrid={() => setGrid(true)} />
+        ) : (
+          <Cover theme={theme} />
+        )}
         <Suspense fallback={<div className="loading">Opening {themes[theme]}…</div>}>
-          <Content theme={theme} />
+          <Content
+            theme={theme}
+            ending={ending}
+            setEnding={setEnding}
+            blocked={grid || Boolean(film) || atEnd}
+          />
         </Suspense>
       </main>
-      <Gallery
-        current={theme}
-        direct={grid}
-        close={() => setGrid(false)}
-        select={select}
-        revision={revision}
-        atEnd={setAtEnd}
-      />
+      {(!shrine || grid || ending === 'ash' || ending === 'reveal') && (
+        <Gallery
+          current={theme}
+          direct={grid}
+          close={() => setGrid(false)}
+          select={select}
+          revision={revision}
+          atEnd={setAtEnd}
+        />
+      )}
     </div>
   )
 }

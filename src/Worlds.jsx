@@ -16,6 +16,7 @@ import { Painting, pigments } from './Impasto'
 import Postman from './Postman'
 import './worlds.css'
 
+const Domain = lazy(() => import('./Domain'))
 const seaWidget = (name) => lazy(() => import('./SeaGames').then((m) => ({ default: m[name] })))
 const [SeaGame, Pearls, Captain, Ship] = ['SeaGame', 'Pearls', 'Captain', 'Ship'].map(seaWidget)
 const chapters = [
@@ -46,7 +47,6 @@ const titles = {
     'Pearls of wisdom',
     'Shore leave',
   ],
-  sorcery: ['Techniques', 'Initiation', 'Domains', 'The academy', 'Trials', 'Seals', 'Interlude'],
   impasto: [
     'Palette',
     'A working life',
@@ -320,36 +320,6 @@ function Voyage({ n, heading, artwork, copy, turn, nav, name }) {
   )
 }
 
-function Sorcery({ n, heading, artwork, copy, turn, nav }) {
-  const ring = n === 0 || n === 2
-  return (
-    <div className="w-temple">
-      <div className={'w-ritual' + (ring ? ' w-ring' : '')}>
-        {artwork}
-        <i
-          style={{ transform: 'rotate(' + (360 * nav.index) / nav.items.length + 'deg)' }}
-          aria-hidden="true"
-        />
-        {ring && (
-          <Selectors {...nav} variant="sigils">
-            {(_, i) => two(i)}
-          </Selectors>
-        )}
-      </div>
-      <div className="w-scroll">
-        {heading}
-        {!ring && (
-          <Selectors {...nav} variant="runes">
-            {(r, i) => r.shortCode || two(i)}
-          </Selectors>
-        )}
-        {copy}
-        {turn}
-      </div>
-    </div>
-  )
-}
-
 function Impasto({ n, heading, copy, turn, nav }) {
   const id = chapters[n][0]
   const selected = nav.items[nav.index]
@@ -481,7 +451,7 @@ function Mumbai({ n, heading, copy, turn, nav }) {
   )
 }
 
-const layouts = { comic: Comic, voyage: Voyage, sorcery: Sorcery, impasto: Impasto, mumbai: Mumbai }
+const layouts = { comic: Comic, voyage: Voyage, impasto: Impasto, mumbai: Mumbai }
 
 function Chapter({ n, chapter, theme }) {
   const [id, name, items] = chapter
@@ -512,7 +482,8 @@ function Chapter({ n, chapter, theme }) {
   )
 }
 
-export default function Worlds({ theme }) {
+export default function Worlds({ theme, ...props }) {
+  if (theme === 'sorcery') return <Domain chapters={chapters} Record={Record} {...props} />
   return (
     <div
       className={'worlds w-' + theme}

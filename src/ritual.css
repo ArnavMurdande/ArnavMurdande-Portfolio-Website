@@ -1,0 +1,151 @@
+.theme-sorcery {
+  background: #000;
+}
+.theme-sorcery .loading {
+  background: black;
+  color: white;
+}
+.theme-sorcery .atlas {
+  color: #10183c;
+}
+.theme-sorcery .exit-print {
+  background: black;
+}
+@media (orientation: portrait) {
+  .theme-sorcery .exit-print {
+    container-type: size;
+    overflow: hidden;
+  }
+  .theme-sorcery .exit-print img {
+    width: 100cqh;
+    height: 100cqw;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    rotate: 90deg;
+  }
+}
+.theme-sorcery:has(.jj-film) main[inert] {
+  animation: none;
+}
+.theme-sorcery main:not([inert]) .jj-stage {
+  animation: jj-unveil 1.15s ease-out both;
+}
+@keyframes jj-unveil {
+  from {
+    opacity: 0;
+  }
+}
+html:has(.jj-film),
+html:has(.theme-sorcery:is([data-ending='burn'], [data-ending='reveal'])) {
+  overflow: hidden;
+}
+.jj-film {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #000;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.jj-film :is(video, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.jj-film img {
+  object-fit: cover;
+  transform-origin: 0 0;
+  animation: jj-plunge 1.27s cubic-bezier(0.52, 0.04, 0.18, 1) both;
+}
+@keyframes jj-plunge {
+  0% {
+    transform: var(--origin);
+  }
+  60% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-45%, -45%) scale(1.9);
+    opacity: 0;
+  }
+}
+@media (orientation: portrait) {
+  .jj-film video {
+    height: min(100%, 68vw);
+    margin: auto;
+    object-fit: cover;
+  }
+}
+.jj-audio,
+.jj-skip,
+.jj-play {
+  position: fixed;
+  bottom: max(clamp(12px, 2vw, 32px), env(safe-area-inset-bottom));
+  background: #0e0a09b8;
+  border: 1px solid #f5dfce66;
+  border-radius: 50px;
+  color: #ffefe4;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+}
+.jj-play,
+.jj-skip {
+  padding: 12px 20px;
+  min-height: 44px;
+  font: 600 12px/1.2 monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  right: var(--edge);
+}
+.jj-play {
+  position: relative;
+  inset: auto;
+}
+.jj-audio {
+  left: var(--edge);
+  width: clamp(44px, 3.5vw, 56px);
+  aspect-ratio: 1;
+}
+.jj-audio svg {
+  width: 20px;
+}
+.jj-audio:hover,
+.jj-skip:hover {
+  background: #841c1a;
+}
+.jj-film button:focus:not(:focus-visible) {
+  outline: none;
+}
+.theme-sorcery .atlas:not(.browsing) .atlas-view {
+  background: black;
+}
+.theme-sorcery .exit-print img {
+  object-position: center;
+}
+.theme-sorcery .exit-print > div {
+  background: transparent;
+  justify-content: flex-end;
+  padding-bottom: 14svh;
+  gap: 1.2rem;
+}
+.theme-sorcery .exit-print a {
+  font:
+    500 clamp(21px, 2.6vw, 42px) Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+.theme-sorcery .exit-print button {
+  background: #0009;
+  border: 1px solid #fff5;
+  color: #eee;
+  font: 12px monospace;
+}
+.theme-sorcery:not([data-ending='ready']) .music {
+  visibility: hidden;
+}

@@ -3,10 +3,19 @@ import { zipSync } from 'fflate'
 import { readFileSync, writeFileSync, cpSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-// Package only browser assets. The shareable edition plays all tracks via YouTube.
+// Package only browser assets. The Jujutsu score ships with the theme. The general playlist uses YouTube.
 const out = 'cloudflare'
 await build({ mode: 'publish', build: { outDir: out, copyPublicDir: false } })
-for (const name of ['art', 'models', 'play', 'studio', 'worlds', 'am.svg', 'Arnav Murdande Resume.pdf']) {
+for (const name of [
+  'art',
+  'domain',
+  'models',
+  'play',
+  'studio',
+  'worlds',
+  'am.svg',
+  'Arnav Murdande Resume.pdf',
+]) {
   cpSync(join('public', name), join(out, name), { recursive: true })
 }
 const files = {}

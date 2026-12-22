@@ -125,6 +125,10 @@ function Field({ select, current, enabled }) {
   function enter(e, id) {
     if (e.detail && moved.current) return
     const img = e.currentTarget.querySelector('img')
+    if (id === 'sorcery') {
+      select(id, img.getBoundingClientRect())
+      return
+    }
     if (!reduced()) {
       const ghost = img.cloneNode(),
         r = img.getBoundingClientRect()
