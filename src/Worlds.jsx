@@ -1,4 +1,4 @@
-import { useState, lazy } from 'react'
+import { useState, useRef, lazy } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, TrainFront, Ticket } from 'lucide-react'
 import {
   PROFILE,
@@ -255,17 +255,20 @@ function Comic({ heading, artwork, copy, turn, nav }) {
   )
 }
 
-function Voyage({ n, heading, artwork, copy, turn, nav }) {
+function Voyage({ n, heading, artwork, copy, turn, nav, name }) {
+  const compass = useRef(null)
   const map = n === 2
   return (
     <>
       {heading}
       <div className="w-sail">
         {n === 0 ? (
-          <CompassDial {...nav}>
-            <Selectors {...nav} variant="bearings">
-              {(_, i) => two(i)}
-            </Selectors>
+          <CompassDial {...nav} ref={compass}>
+            {(bearings) => (
+              <Selectors {...bearings} variant="bearings">
+                {(_, i) => two(i)}
+              </Selectors>
+            )}
           </CompassDial>
         ) : n === 3 || n === 4 ? (
           <SeaGame siege={n === 4} />
@@ -310,7 +313,7 @@ function Voyage({ n, heading, artwork, copy, turn, nav }) {
             </Selectors>
           )}
           {copy}
-          {turn}
+          {n === 0 ? <Turn {...nav} name={name} select={(i) => compass.current.settle(i)} /> : turn}
         </div>
       </div>
     </>
@@ -491,6 +494,7 @@ function Chapter({ n, chapter, theme }) {
         <Layout
           n={n}
           nav={nav}
+          name={name}
           turn={<Turn {...nav} name={name} />}
           heading={<Heading theme={theme} n={n} name={name} />}
           artwork={n < 6 ? <Art n={n} /> : <div className="w-art w-finale" aria-hidden="true" />}

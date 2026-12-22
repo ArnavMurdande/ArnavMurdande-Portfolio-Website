@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef } from 'react'
+import { memo, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { ShipWheel } from 'lucide-react'
 
 const sequence = (n) => Array.from({ length: n }, (_, i) => i)
@@ -103,33 +103,54 @@ const Face = memo(function Face() {
 
 const nearest = (from, to) => from + ((((to - from) % 360) + 540) % 360) - 180
 
-export function CompassDial({ items, index, select, children }) {
+export function CompassDial({ items, index, select, children, ref }) {
   const needle = useRef(null),
     angle = useRef(0),
     pointer = useRef(null),
     startPoint = useRef(null)
   const step = 360 / items.length
-  function rotate(to) {
-    angle.current = nearest(angle.current, to)
-    needle.current.style.transform = `rotate(${angle.current}deg)`
+  const motion = useRef(null)
+  const [landed, setLanded] = useState(index)
+  function rotate(degrees) {
+    angle.current = degrees
+    needle.current.style.transform = `rotate(${degrees}deg)`
   }
-  useLayoutEffect(() => {
-    if (pointer.current === null) rotate(index * step)
-  }, [index, step])
+  function settle(target, turns = 0) {
+    if (motion.current || pointer.current !== null) return
+    const from = angle.current
+    const to = nearest(from, target * step) + turns * 360
+    rotate(to)
+    function land() {
+      motion.current = null
+      setLanded(target)
+      select(target)
+    }
+    if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      land()
+      return
+    }
+    setLanded(null)
+    const animation = needle.current.animate(
+      [{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }],
+      { duration: turns ? 1650 : 380, easing: turns ? 'cubic-bezier(.14,.63,.19,1)' : 'ease-out' },
+    )
+    motion.current = animation
+    animation.onfinish = land
+  }
+  useImperativeHandle(ref, () => ({ settle }))
+  useLayoutEffect(() => () => motion.current?.cancel(), [])
   function drive(e) {
     if (pointer.current !== e.pointerId) return
     if (startPoint.current) {
       if (Math.hypot(e.clientX - startPoint.current.x, e.clientY - startPoint.current.y) < 6) return
       startPoint.current = null
-      needle.current.style.transition = 'none'
+      setLanded(null)
     }
     const box = e.currentTarget.getBoundingClientRect()
     const dx = e.clientX - box.left - box.width / 2,
       dy = e.clientY - box.top - box.height / 2
     if (Math.hypot(dx, dy) < box.width * 0.06) return
-    const degrees = (Math.atan2(dx, -dy) * 180) / Math.PI
-    rotate(degrees)
-    select(Math.round((degrees + 360) / step) % items.length)
+    rotate(nearest(angle.current, (Math.atan2(dx, -dy) * 180) / Math.PI))
   }
   function release(e) {
     if (pointer.current !== e.pointerId) return
@@ -138,23 +159,17 @@ export function CompassDial({ items, index, select, children }) {
       spin()
       return
     }
-    needle.current.style.transition = ''
-    rotate(Math.round(angle.current / step) * step)
+    const slot = Math.round(angle.current / step)
+    settle(((slot % items.length) + items.length) % items.length)
   }
   function start(e) {
-    if (e.button !== 0 || pointer.current !== null) return
+    if (e.button !== 0 || pointer.current !== null || motion.current) return
     pointer.current = e.pointerId
     e.currentTarget.setPointerCapture(e.pointerId)
     startPoint.current = { x: e.clientX, y: e.clientY }
   }
   function spin() {
-    const target = (index + 1 + Math.floor(Math.random() * (items.length - 1))) % items.length
-    needle.current.style.transition = matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'none'
-      : 'transform 1.65s cubic-bezier(.14,.63,.19,1)'
-    angle.current += 1080
-    rotate(target * step)
-    select(target)
+    settle((index + 1 + Math.floor(Math.random() * (items.length - 1))) % items.length, 3)
   }
   function key(e) {
     if (e.key === ' ' || e.key === 'Enter') {
@@ -172,18 +187,12 @@ export function CompassDial({ items, index, select, children }) {
     }[e.key]
     if (next === undefined) return
     e.preventDefault()
-    select((next + items.length) % items.length)
+    settle((next + items.length) % items.length)
   }
   return (
     <div className="w-instrument">
       <Face />
-      <svg
-        className="w-needle"
-        onTransitionEnd={(e) => (e.currentTarget.style.transition = '')}
-        ref={needle}
-        viewBox="-250 -250 500 500"
-        aria-hidden="true"
-      >
+      <svg className="w-needle" ref={needle} viewBox="-250 -250 500 500" aria-hidden="true">
         <g stroke="#642213" strokeWidth="2" strokeLinejoin="round">
           <path d="M-15 0L0 -190 15 0Z" fill="#ac1e0f" />
           <path d="M0 0L0 -190 15 0Z" fill="#ff4822" stroke="none" />
@@ -209,7 +218,7 @@ export function CompassDial({ items, index, select, children }) {
         onPointerUp={release}
         onKeyDown={key}
       />
-      {children}
+      {children({ items, index: landed, select: settle })}
       <div className="w-heading-strip">
         Tap to spin or drag <b>{String(index * step).padStart(3, '0')}°</b>
       </div>

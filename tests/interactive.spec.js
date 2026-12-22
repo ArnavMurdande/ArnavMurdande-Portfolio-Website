@@ -137,7 +137,7 @@ test('phone games centre on launch and pause away from the viewport', async ({ b
   await expect(steer).toBeInViewport()
   await page.getByLabel('Exit large race').tap()
   await page.setViewportSize({ width: 844, height: 390 })
-  await page.getByLabel('Expand race').tap()
+  await expect(page.locator('.race-wide canvas')).toBeVisible()
   await expect(steer).toBeInViewport()
   await expect(page.locator('.race-wide canvas')).toBeInViewport({ ratio: 0.98 })
   await page.getByLabel('Exit large race').tap()
@@ -232,6 +232,14 @@ test('landscape driving allows a steering slide while the second thumb holds boo
   await page.goto('/#race')
   await page.getByLabel('Expand race').tap()
   await page.locator('.pg-readout button').tap()
+  await expect
+    .poll(() => page.locator('.race-wide canvas').boundingBox())
+    .toEqual({
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 368,
+    })
   const left = page.getByLabel('Steer left'),
     right = page.getByLabel('Steer right'),
     boost = page.getByRole('button', { name: 'Boost' })
@@ -285,7 +293,11 @@ test('the spinning compass keeps all six numerals on opaque faces', async ({ pag
   await page.goto('/#voyage')
   const dial = page.locator('.w-instrument')
   await dial.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const initial = await dial.locator('.w-drag').getAttribute('aria-valuenow')
   await page.locator('.w-drag').click()
+  await page.waitForTimeout(450)
+  expect(await dial.locator('[aria-pressed=true]').count()).toBe(0)
+  expect(await dial.locator('.w-drag').getAttribute('aria-valuenow')).toBe(initial)
   const faces = await dial.locator('.w-bearings button').evaluateAll((buttons) =>
     buttons.map((b) => {
       const s = getComputedStyle(b)
@@ -298,4 +310,75 @@ test('the spinning compass keeps all six numerals on opaque faces', async ({ pag
     expect(color).toMatch(/^rgb\(/)
   }
   await expect(dial.locator('[aria-pressed=true]')).toHaveCount(1)
+  const landed = Number(await dial.locator('.w-drag').getAttribute('aria-valuenow'))
+  expect(landed).not.toBe(Number(initial))
+  expect(Number(await dial.locator('[aria-pressed=true]').textContent())).toBe(landed)
+  const angle = await dial.locator('.w-needle').evaluate((el) => {
+    const m = new DOMMatrix(getComputedStyle(el).transform)
+    return (360 + Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI)) % 360
+  })
+  expect(angle).toBe((landed - 1) * 60)
+})
+
+test('landscape Race fills the screen without a native fullscreen API', async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'no-preference',
+  })
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = undefined
+  })
+  await page.goto('/#race')
+  await page.locator('.pg-readout button').tap()
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(size)
+    const canvas = page.locator('.race-wide canvas')
+    await expect.poll(() => canvas.boundingBox()).toEqual({ x: 0, y: 0, ...size })
+    await expect
+      .poll(() => canvas.evaluate((el) => el.width / el.height))
+      .toBeCloseTo(size.width / size.height, 2)
+    for (const name of ['Steer left', 'Steer right', 'Brake', 'Boost', 'Exit large race']) {
+      await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 })
+    }
+  }
+  await page.getByLabel('Exit large race').tap()
+  await expect(page.locator('.race-wide')).toHaveCount(0)
+  await page.close()
+})
+
+test('phone toolbar changes keep the default sections in place mid-scroll', async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 660 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'no-preference',
+  })
+  await page.addInitScript(() => sessionStorage.setItem('am-visited', '1'))
+  await page.goto('/')
+  await page.locator('#projects').waitFor()
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    document.getElementById('projects').scrollIntoView({ behavior: 'instant' })
+  })
+  const positions = () =>
+    page.evaluate(async () => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return [
+        scrollY,
+        ...Array.from(document.querySelectorAll('.am-exhibit'), (el) =>
+          Math.round(el.getBoundingClientRect().top),
+        ),
+      ]
+    })
+  const initial = await positions()
+  for (const height of [685, 701, 780, 660]) {
+    await page.setViewportSize({ width: 390, height })
+    expect(await positions()).toEqual(initial)
+  }
+  await page.close()
 })

@@ -1,6 +1,6 @@
 import { Effects, unlock, motor, cue } from './gameAudio'
 import { Maximize, Minimize, ChevronsUp, Disc3 } from 'lucide-react'
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   ArrowUpRight,
   ChevronRight,
@@ -170,6 +170,8 @@ function renderFrame(c, g, race, dt, collect) {
   return g.targets.at(-1).y > 520
 }
 
+const sidewaysPhone = '(orientation: landscape) and (pointer: coarse)'
+
 function Skills({ race }) {
   const [phase, setPhase] = useState('ready')
   const [found, setFound] = useState([])
@@ -179,7 +181,37 @@ function Skills({ race }) {
   const running = phase === 'go'
   const [wide, expand] = useState(false)
   const thumbs = useRef({})
-  const highRes = wide && Math.max(screen.width, screen.height) > 1200
+  // Rotation doesn't provide a user gesture for native fullscreen. The same
+  // edge-to-edge layout also works in browsers without element fullscreen.
+  useEffect(() => {
+    if (!race || !running) return
+    const landscape = matchMedia(sidewaysPhone)
+    const rotate = () => {
+      if (landscape.matches) expand((mode) => mode || 'viewport')
+    }
+    landscape.addEventListener('change', rotate)
+    return () => landscape.removeEventListener('change', rotate)
+  }, [race, running])
+  useLayoutEffect(() => {
+    if (!race) return
+    const el = canvas.current
+    const resize = () => {
+      const { width, height } = el.getBoundingClientRect()
+      if (!width || !height) return
+      const ratio = wide ? width / height : 960 / 550
+      const w = wide ? Math.min(2048, Math.round(width * Math.min(2, devicePixelRatio))) : 1200
+      const h = Math.round(w / ratio)
+      if (el.width !== w || el.height !== h) {
+        el.width = w
+        el.height = h
+      }
+      if (game.current) raceFrame(el.getContext('2d'), game.current, 0, () => {})
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(el)
+    resize()
+    return () => observer.disconnect()
+  }, [race, wide])
   const [best, record] = useState(() => {
     try {
       return race ? Number(localStorage.getItem('summit-pb')) : 0
@@ -201,14 +233,18 @@ function Skills({ race }) {
       if (document.fullscreenElement === box) document.exitFullscreen().catch(() => {})
       expand(false)
     } else {
-      expand(true)
-      box.requestFullscreen?.().catch(() => {})
+      expand(box.requestFullscreen ? 'native' : 'viewport')
+      box.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {
+        expand((mode) => (mode === 'native' ? 'viewport' : mode))
+      })
     }
   }
   useEffect(() => {
     if (!wide) return
     function sync() {
-      if (!document.fullscreenElement) expand(false)
+      // A pending native exit can complete after rotation has opened the
+      // viewport layout. Only close the session that actually exited.
+      if (!document.fullscreenElement) expand((mode) => (mode === 'native' ? false : mode))
     }
     function close(e) {
       if (e.key === 'Escape') expand(false)
@@ -223,8 +259,7 @@ function Skills({ race }) {
   useEffect(() => {
     const el = canvas.current
     const c = el.getContext('2d')
-    const scale = race ? el.width / 960 : 1.5
-    c.setTransform(scale, 0, 0, scale, 0, 0)
+    if (!race) c.setTransform(1.5, 0, 0, 1.5, 0, 0)
     if (!game.current) game.current = initRun(race)
     const g = game.current
     if (!running) {
@@ -381,8 +416,10 @@ function Skills({ race }) {
   }
   function toggle() {
     if (race) unlock()
-    if (race && !running && !wide)
-      canvas.current.closest('.pg-machine').scrollIntoView({ block: 'center', behavior: 'instant' })
+    if (race && !running && !wide) {
+      if (matchMedia(sidewaysPhone).matches) full()
+      else canvas.current.closest('.pg-machine').scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
     if (phase === 'end') {
       game.current = initRun(race)
       setFound([])
@@ -443,8 +480,8 @@ function Skills({ race }) {
         <div className="pg-screen">
           <canvas
             ref={canvas}
-            width={race ? (highRes ? 1920 : 1200) : 900}
-            height={race ? (highRes ? 1100 : 688) : 720}
+            width={race ? 1200 : 900}
+            height={race ? 688 : 720}
             aria-label={race ? 'Skill race' : 'Skill shooter'}
             style={{ touchAction: running ? 'none' : 'pan-y' }}
             onPointerDown={(e) => {

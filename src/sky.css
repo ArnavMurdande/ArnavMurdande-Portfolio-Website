@@ -470,12 +470,13 @@
 /* Keep the stage dimensions stable while mobile browser chrome slides away. */
 @media (max-aspect-ratio: 1/1) {
   .theme-lily .entrance {
-    --travel: 100svh;
+    --travel: calc(100 * var(--studio-unit, 1svh));
     top: calc(-1 * var(--travel));
-    height: calc(100lvh + var(--travel));
+    height: calc(var(--studio-screen, 100lvh) + var(--travel));
   }
+  .theme-lily main > .cover-lily,
   .theme-lily .studio-stage {
-    height: 100lvh;
+    height: var(--studio-screen, 100lvh);
   }
   .theme-lily .machine {
     top: 0;
@@ -503,9 +504,9 @@
 }
 @media (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
   .theme-lily .entrance {
-    --travel: 225svh;
+    --travel: calc(225 * var(--studio-unit, 1svh));
   }
   .theme-lily main > :is(.entrance, .cover-lily) {
-    margin-bottom: 95svh;
+    margin-bottom: calc(95 * var(--studio-unit, 1svh));
   }
 }

@@ -507,7 +507,6 @@
 }
 .w-needle {
   filter: drop-shadow(2px 5px 2px #1f0d0580);
-  transition: transform 0.64s cubic-bezier(0.16, 1.4, 0.31, 1);
 }
 .w-drag {
   clip-path: circle(50%);

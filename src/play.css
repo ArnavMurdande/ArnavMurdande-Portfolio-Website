@@ -1225,7 +1225,7 @@
 body:has(.race-wide) {
   overflow: hidden;
 }
-body:has(.race-wide) :is(.dock-wrap, .audio-toggle) {
+body:has(.race-wide) :is(.dock-wrap, .music) {
   visibility: hidden;
 }
 .pg-race .race-wide .pg-help span {
@@ -1398,96 +1398,105 @@ body:has(.race-wide) :is(.dock-wrap, .audio-toggle) {
     gap: 4px;
   }
 }
-@media (max-height: 560px) and (orientation: landscape), (orientation: landscape) and (pointer: coarse) {
+/* Let the entire landscape viewport show the course. Only the buttons
+   need clearance for the camera cutout and home indicator. */
+@media (orientation: landscape) {
   .pg-race .pg-machine.race-wide {
-    --rail: clamp(114px, 17vw, 172px);
-    --edge-y: clamp(6px, 6dvh, 40px);
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
-      env(safe-area-inset-left, 0px);
-    grid-template-areas: 'brand race score' 'steering race controls';
-    grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    --left: max(2vw, env(safe-area-inset-left));
+    --right: max(2vw, env(safe-area-inset-right));
+    padding: 0;
+    display: block;
+    touch-action: none;
+    user-select: none;
   }
-  .pg-race .race-wide .pg-screen {
-    justify-self: center;
-    width: min(
-      100%,
-      calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 1.74545)
-    );
+  .pg-race .race-wide .pg-screen,
+  .pg-race .race-wide canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
   }
   .pg-race .race-wide .race-title span,
   .pg-race .race-wide .pg-help span {
     display: none;
   }
-  .pg-race .race-wide .race-title,
-  .pg-race .race-wide .pg-readout {
-    align-self: start;
-    justify-content: center;
-    padding: var(--edge-y) 4px 0;
+  .pg-race .race-wide :is(.race-title, .pg-readout, .race-pad, .pg-help) {
+    position: absolute;
+    z-index: 1;
+    grid-area: auto;
+    padding: 0;
+    gap: 6px;
+    background: transparent;
   }
-  .pg-race .race-wide .race-title div {
-    gap: 8px;
+  .pg-race .race-wide :is(.race-title, .pg-readout) {
+    top: max(11dvh, env(safe-area-inset-top));
+    align-items: center;
+  }
+  .pg-race .race-wide :is(.race-title, .race-pad) {
+    left: var(--left);
+  }
+  .pg-race .race-wide :is(.pg-readout, .pg-help) {
+    right: var(--right);
   }
   .pg-race .race-wide .race-title button {
     width: 44px;
     height: 44px;
-  }
-  .pg-race .race-wide .pg-readout {
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: 9px;
+    background: #101522cc;
   }
   .pg-race .race-wide .pg-readout button {
-    width: 90%;
     min-height: 44px;
-    font-size: clamp(13px, 1.8vw, 17px);
-    padding: 6px 2px;
+    font-size: clamp(14px, 1.8vw, 18px);
+    padding: 6px 12px;
   }
   .pg-race .race-wide .pg-readout span {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
     font-size: clamp(10px, 1.35vw, 13px);
     max-width: none;
-    text-align: center;
     white-space: nowrap;
-    color: #d1d6e5;
-  }
-  .pg-race .race-wide .race-pad {
-    grid-area: steering;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #101522dd;
+    color: white;
   }
   .pg-race .race-wide :is(.race-pad, .pg-help) {
-    align-self: end;
+    bottom: max(19dvh, env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding: 0 6px clamp(10px, 12dvh, 88px);
+    grid-template-columns: repeat(2, clamp(48px, 8.5vw, 92px));
   }
   .pg-race .race-wide :is(.race-pad, .pg-help) button {
     width: 100%;
     min-width: 0;
-    height: clamp(62px, 24dvh, 100px);
+    height: clamp(54px, 21dvh, 100px);
     min-height: 0;
     padding: 0;
     border-radius: 14px;
-    border: 1px solid #ffffff22;
+    border: 1px solid #ffffff55;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     align-items: center;
     justify-content: center;
     box-shadow:
       inset 0 -4px #0003,
       0 4px 14px #0004;
+    color: white;
+    background: linear-gradient(#303f59df, #10182be8);
   }
   .pg-race .race-wide .race-pad button {
-    background: linear-gradient(#3e485e, #242c3e);
-    color: white;
     font: 700 clamp(26px, 4vw, 36px)/1 Arial;
   }
   .pg-race .race-wide .pg-help button {
     font-size: clamp(11px, 1.55vw, 15px);
   }
+  .pg-race .race-wide .pg-help button:last-child {
+    background: linear-gradient(#f43428eb, #b41312ed);
+  }
   .pg-race .race-wide .pg-help button svg {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 }
 .pg-race .pg-machine :is(.race-pad, .pg-help) button[data-held] {

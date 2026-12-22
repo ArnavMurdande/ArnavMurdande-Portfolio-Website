@@ -1,6 +1,6 @@
 import { ALL_SKILLS } from './data/portfolioData'
 
-// Road coordinates are metres relative to the car. Render at a fixed logical resolution.
+// Road coordinates are metres relative to the car. Keep the same field of view vertically and extend the scenery on wide screens.
 const horizon = 202
 import { advance, finish, slope } from './racePhysics'
 const lanes = [0, -1, 1, 0, 1, -1, 0, -1, 1, 0, -1, 0, 1, 1, 0, -1, 1, -1, 0, 1, 0, -1, 0, 1]
@@ -248,20 +248,22 @@ function scenery(c, p, sign, n) {
   c.restore()
 }
 
-function road(c, g) {
+function road(c, g, side) {
   const yaw = slope(g.dist)
-  c.drawImage(g.sky, Math.round(-400 - yaw * 510), 0)
+  const width = 960 + 2 * side
+  const skyWidth = Math.max(g.sky.width, width + 540)
+  c.drawImage(g.sky, Math.floor(480 - skyWidth / 2 - yaw * 510), 0, skyWidth, g.sky.height)
   const ground = c.createLinearGradient(0, horizon + 133, 0, 550)
   ground.addColorStop(0, '#334458')
   ground.addColorStop(1, '#172435')
-  rect(c, ground, 0, horizon + 8, 960, 340)
+  rect(c, ground, -side, horizon + 8, width, 340)
   const water = c.createLinearGradient(0, horizon + 9, 0, horizon + 133)
   water.addColorStop(0, '#d59198')
   water.addColorStop(0.3, '#7f718f')
   water.addColorStop(1, '#334458')
-  rect(c, water, 0, horizon + 10, 960, 123)
+  rect(c, water, -side, horizon + 10, width, 123)
   for (let i = 0; i < 68; i++) {
-    const x = ((noise(i) * 1100 - yaw * 125 + 1010) % 1010) - 45
+    const x = ((noise(i) * (width + 140) - yaw * 125 + width + 50) % (width + 50)) - 45 - side
     rect(c, '#ffcfb433', x, horizon + 14 + noise(i + 20) * 110, 12 + noise(i + 53) * 74, 1.2)
   }
   const base = curve(g.dist)
@@ -391,8 +393,8 @@ function road(c, g) {
   racer(c, 480 + g.x * 33, 491 + Math.sin(g.dist * 0.82) * 0.85, 1, '#ff2f23', g.lean, g.boost)
   if (g.brake) rect(c, '#ff3528', 475 + g.x * 33, 458, 10, 15)
 }
-function instruments(c, g) {
-  rect(c, gradient(c, 100, '#0e0e20dc', '#0e0e2000'), 0, 0, 960, 100)
+function instruments(c, g, side) {
+  rect(c, gradient(c, 100, '#0e0e20dc', '#0e0e2000'), -side, 0, 960 + 2 * side, 100)
   label(c, 'P' + g.rank, 22, 48, 43, '#fff', 'left')
   label(c, '/ 6', 94, 46, 30, '#eeefff', 'left')
   label(c, g.clock.toFixed(2) + ' s', 936, 45, 34, '#fff', 'right')
@@ -451,7 +453,11 @@ function instruments(c, g) {
 }
 export function raceFrame(c, g, dt, collect) {
   for (let remain = dt; remain > 0; remain -= 1 / 120) advance(g, Math.min(1 / 120, remain), collect)
-  road(c, g)
-  instruments(c, g)
+  const { width, height } = c.canvas
+  const scale = height / 550
+  const side = Math.max(0, (width / scale - 960) / 2)
+  c.setTransform(Math.min(width / 960, scale), 0, 0, scale, side * scale, 0)
+  road(c, g, side)
+  instruments(c, g, side)
   return g.dist >= finish
 }

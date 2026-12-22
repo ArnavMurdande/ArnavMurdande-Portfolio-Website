@@ -29,6 +29,33 @@ export function Cover({ theme, device = false }) {
     if (theme !== 'lily') return
     const cover = document.getElementById('hero')
     const stage = cover.closest('.entrance') || cover
+    const main = stage.closest('main')
+    const touch = matchMedia('(pointer: coarse)')
+    let width, initialHeight, portrait
+    // Browser controls opening mid-swipe must not resize every previous section.
+    function sizeStudio() {
+      const vertical = innerHeight >= innerWidth
+      if (
+        innerWidth === width &&
+        portrait === vertical &&
+        (initialHeight === innerHeight ||
+          (touch.matches && Math.abs(innerHeight - initialHeight) < initialHeight * 0.27))
+      )
+        return
+      width = innerWidth
+      initialHeight = innerHeight
+      portrait = vertical
+      const probe = document.createElement('div')
+      probe.style.cssText = 'position:fixed;visibility:hidden;width:100svh;height:100lvh'
+      main.append(probe)
+      const { width: small, height: large } = probe.getBoundingClientRect()
+      probe.remove()
+      main.style.setProperty('--studio-unit', small / 100 + 'px')
+      main.style.setProperty('--studio-screen', large + 'px')
+      main.toggleAttribute('data-compact', small <= 700)
+      main.toggleAttribute('data-short', small <= 684)
+    }
+    sizeStudio()
     let start, last, offset, frame, height
     const mobile = matchMedia('(max-aspect-ratio:1/1)')
     const update = () => {
@@ -48,6 +75,7 @@ export function Cover({ theme, device = false }) {
       stage.classList.toggle('past-hero', fade === 1)
     }
     const measure = () => {
+      sizeStudio()
       height = device ? stage.firstElementChild.offsetHeight : stage.offsetHeight
       const zoomDistance = device ? stage.offsetHeight - stage.firstElementChild.offsetHeight : 0
       start = zoomDistance + parseFloat(getComputedStyle(stage).marginBottom)
@@ -160,7 +188,7 @@ export function Entrance({ showDock, openGrid }) {
       if (p <= 0.25 || prev <= 0.25) el.style.setProperty('--hint', clamp(1 - p * 4))
       if (p >= 0.78 || prev >= 0.78 || prev < 0) el.style.setProperty('--enter', clamp((p - 0.78) * 5))
       el.classList.toggle('immersed', p > 0.9)
-      if (docked !== (p > 0.82)) {
+      if (docked !== p > 0.82) {
         docked = p > 0.82
         showDock(docked)
       }

@@ -12,11 +12,17 @@
   --cast: drop-shadow(2px 4px 3px #25357524) drop-shadow(12px 19px 17px #2e448c2e);
   --ease: cubic-bezier(0.2, 0.75, 0.18, 1);
   color: var(--ink);
-  background: linear-gradient(transparent, #effaff66 25svh, #e3f4ff52 52%, #e3e7ff40);
+  background: linear-gradient(
+    transparent,
+    #effaff66 calc(25 * var(--studio-unit, 1svh)),
+    #e3f4ff52 52%,
+    #e3e7ff40
+  );
 }
 .am-exhibit {
-  min-height: 100svh;
-  padding: clamp(90px, 13svh, 160px) 0 clamp(76px, 10svh, 135px);
+  min-height: calc(100 * var(--studio-unit, 1svh));
+  padding: clamp(90px, calc(13 * var(--studio-unit, 1svh)), 160px) 0
+    clamp(76px, calc(10 * var(--studio-unit, 1svh)), 135px);
   display: grid;
   align-content: center;
   overflow: clip;
@@ -46,7 +52,7 @@
   align-items: center;
 }
 .am-caption {
-  padding-bottom: min(15svh, 120px);
+  padding-bottom: min(calc(15 * var(--studio-unit, 1svh)), 120px);
 }
 .am-caption h2 {
   letter-spacing: -0.065em;
@@ -87,7 +93,7 @@
   #experience .am-layout,
   #awards .am-layout {
     grid-template-columns: 100%;
-    gap: clamp(32px, 5svh, 64px);
+    gap: clamp(32px, calc(5 * var(--studio-unit, 1svh)), 64px);
   }
   #experience .am-caption,
   #awards .am-caption {
@@ -109,13 +115,13 @@
   }
   #experience,
   #awards {
-    padding: max(94px, 11svh) 0 6svh;
+    padding: max(94px, calc(11 * var(--studio-unit, 1svh))) 0 calc(6 * var(--studio-unit, 1svh));
   }
   #awards .am-layout {
-    gap: 1svh;
+    gap: calc(1 * var(--studio-unit, 1svh));
   }
   #awards .am-shelf {
-    width: min(100%, 61svh);
+    width: min(100%, calc(61 * var(--studio-unit, 1svh)));
   }
 }
 .am-caption h2 {
@@ -128,29 +134,26 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .am-caption {
-      view-timeline: --caption;
+    /* Measure the stationary layout, never the object being animated. */
+    .am-layout {
+      view-timeline: --exhibit;
     }
     .am-caption h2 span,
     .am-caption > p,
     .am-object {
       animation: am-settle linear both;
-      animation-timeline: --caption;
-      animation-range: entry 0% exit 100%;
+      animation-timeline: --exhibit;
+      animation-range: entry 0% entry 36%;
     }
     .am-caption h2 span {
       animation-name: am-reveal;
-      animation-range: entry 0% entry 100%;
-    }
-    .am-object {
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
+      animation-range: entry 0% entry 24%;
     }
   }
 }
 @keyframes am-reveal {
   from {
-    transform: translateY(105%);
+    transform: translateY(100%);
   }
   to {
     transform: none;
@@ -158,17 +161,12 @@
 }
 @keyframes am-settle {
   from {
-    transform: translateY(52px) scale(0.94);
-    opacity: 0.05;
-  }
-  24%,
-  76% {
-    transform: none;
-    opacity: 1;
+    transform: translateY(16px);
+    opacity: 0.3;
   }
   to {
-    transform: translateY(-46px) scale(0.965);
-    opacity: 0;
+    transform: none;
+    opacity: 1;
   }
 }
 .am-studio :is(button, a) {
@@ -235,7 +233,7 @@
 
 .am-prints {
   position: relative;
-  width: min(100%, 73svh);
+  width: min(100%, calc(73 * var(--studio-unit, 1svh)));
   aspect-ratio: 1.18;
   perspective: 1300px;
   margin-bottom: 3%;
@@ -345,36 +343,36 @@
   text-wrap: balance;
   line-height: 1.4;
 }
-@media (max-width: 580px) and (min-height: 685px) {
-  .am-prints {
-    width: min(100%, clamp(237px, calc(61svh - 211px), 365px));
+@media (max-width: 580px) {
+  :where(main:not([data-short])) .am-prints {
+    width: min(100%, clamp(237px, calc(61 * var(--studio-unit, 1svh) - 211px), 365px));
     aspect-ratio: 0.61;
   }
-  .am-print {
+  :where(main:not([data-short])) .am-print {
     width: 41%;
   }
-  .am-print:nth-child(1) {
+  :where(main:not([data-short])) .am-print:nth-child(1) {
     left: 3%;
     top: 2%;
   }
-  .am-print:nth-child(2) {
+  :where(main:not([data-short])) .am-print:nth-child(2) {
     left: 53%;
     top: 0;
   }
-  .am-print:nth-child(3) {
+  :where(main:not([data-short])) .am-print:nth-child(3) {
     left: 8%;
     top: 35%;
   }
-  .am-print:nth-child(4) {
+  :where(main:not([data-short])) .am-print:nth-child(4) {
     left: 56%;
     bottom: 35%;
     --tilt: -7deg;
   }
-  .am-print:nth-child(5) {
+  :where(main:not([data-short])) .am-print:nth-child(5) {
     left: 3%;
     bottom: 0;
   }
-  .am-print:nth-child(6) {
+  :where(main:not([data-short])) .am-print:nth-child(6) {
     left: 51%;
     bottom: 2%;
   }
@@ -404,7 +402,7 @@
   filter: var(--cast);
 }
 .am-journal {
-  width: min(100%, max(680px, 94svh), 980px);
+  width: min(100%, max(680px, calc(94 * var(--studio-unit, 1svh))), 980px);
   container-type: inline-size;
   position: relative;
   aspect-ratio: 1.67;
@@ -668,7 +666,7 @@
 
 /* Frosted desktop display with a brushed metal pedestal. */
 .am-mac {
-  width: min(100%, 94svh, 900px);
+  width: min(100%, calc(94 * var(--studio-unit, 1svh)), 900px);
   position: relative;
   container-type: inline-size;
   aspect-ratio: 1.26;
@@ -976,7 +974,7 @@
 /* Degree frame and shelf */
 .am-framed {
   position: relative;
-  width: min(100%, 90svh);
+  width: min(100%, calc(90 * var(--studio-unit, 1svh)));
   transition: transform 0.6s var(--ease);
 }
 .am-framed:hover {
@@ -1026,7 +1024,7 @@
 .am-shelf {
   position: relative;
   aspect-ratio: 1.5;
-  width: min(100%, 72svh);
+  width: min(100%, calc(72 * var(--studio-unit, 1svh)));
   container-type: inline-size;
 }
 .am-shelf button {
@@ -1101,7 +1099,7 @@
   overflow-anchor: none;
   position: relative;
   aspect-ratio: 1.5;
-  width: min(100%, 92svh);
+  width: min(100%, calc(92 * var(--studio-unit, 1svh)));
   container-type: inline-size;
   perspective: 1300px;
   transition: transform 0.75s var(--ease);
@@ -1271,7 +1269,7 @@
 }
 .am-still {
   aspect-ratio: 1.5;
-  max-height: 71svh;
+  max-height: calc(71 * var(--studio-unit, 1svh));
   object-fit: contain;
 }
 .am-caption .pursuits {
@@ -1430,7 +1428,7 @@ body:has(.am-overlay[open]) {
     flex-direction: column;
     align-items: stretch;
     width: min(90vw, 670px);
-    gap: clamp(32px, 7svh, 64px);
+    gap: clamp(32px, calc(7 * var(--studio-unit, 1svh)), 64px);
   }
   .am-caption {
     padding: 0;
@@ -1498,55 +1496,55 @@ body:has(.am-overlay[open]) {
     font-size: 3.5cqw;
   }
 }
-@media (max-height: 700px) and (max-width: 580px) {
-  .am-exhibit {
+@media (max-width: 580px) {
+  main[data-compact] .am-exhibit {
     padding: 85px 0 42px;
   }
-  .am-layout {
+  main[data-compact] .am-layout {
     gap: 22px;
   }
-  .am-caption h2 {
+  main[data-compact] .am-caption h2 {
     font-size: 36px;
   }
-  .am-caption > p {
+  main[data-compact] .am-caption > p {
     font-size: 15px;
     margin-top: 6px;
   }
-  .am-journal {
-    max-width: max(252px, 43svh);
+  main[data-compact] .am-journal {
+    max-width: max(252px, calc(43 * var(--studio-unit, 1svh)));
   }
-  .am-pager,
-  .am-keys {
+  main[data-compact] .am-pager,
+  main[data-compact] .am-keys {
     margin-top: 16px;
   }
 }
 
-@media (max-width: 580px) and (max-height: 684px) {
-  #skills .am-prints {
-    width: min(100%, 50svh);
+@media (max-width: 580px) {
+  main[data-short] #skills .am-prints {
+    width: min(100%, calc(50 * var(--studio-unit, 1svh)));
   }
-  #skills .am-kit {
+  main[data-short] #skills .am-kit {
     margin-top: 7px;
   }
-  #skills .am-pager {
+  main[data-short] #skills .am-pager {
     margin-top: 4px;
   }
-  #skills .am-print[data-flipped='true'] {
+  main[data-short] #skills .am-print[data-flipped='true'] {
     transform: scale(1.3);
   }
-  #skills .am-print:nth-child(3n + 1) {
+  main[data-short] #skills .am-print:nth-child(3n + 1) {
     transform-origin: left center;
   }
-  #skills .am-print:nth-child(3n) {
+  main[data-short] #skills .am-print:nth-child(3n) {
     transform-origin: right center;
   }
-  #experience {
+  main[data-short] #experience {
     padding: 80px 0 10px;
   }
-  #experience .am-layout {
+  main[data-short] #experience .am-layout {
     gap: 16px;
   }
-  #experience .am-pager {
+  main[data-short] #experience .am-pager {
     margin-top: 12px;
   }
 }
