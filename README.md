@@ -164,7 +164,6 @@ Restart Vite or rebuild after changing it. Do **not** place private tokens or AP
 ## Deployment
 
 - **Vercel (Primary):** Automatically builds the `main` branch on [GitHub](https://github.com/ArnavMurdande/ArnavMurdande-Portfolio-Website) using `npm run build` and serves `dist` at [`arnav-murdande-portfolio-website.vercel.app`](https://arnav-murdande-portfolio-website.vercel.app/).
-- **Cloudflare Pages (Optional Direct Upload):** Run `npm run package` and upload the generated `Arnav-Portfolio.zip` under **Workers & Pages → Create application → Pages → Direct Upload**. Review `public/Arnav Murdande Resume.pdf` before publishing since contact details inside the PDF are publicly downloadable.
 
 ---
 
