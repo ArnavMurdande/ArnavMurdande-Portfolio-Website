@@ -1,38 +1,37 @@
 {
-  "name": "arnav-portfolio",
+  "name": "arnav-studio",
   "private": true,
-  "version": "0.0.0",
+  "version": "11.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "playwright test",
+    "phone": "vite preview --host 0.0.0.0 --port 5178 --strictPort",
+    "package": "node tools/package.mjs"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
-    "gsap": "^3.14.2",
-    "motion": "^12.34.0",
-    "ogl": "^1.0.11",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/noto-sans-bengali": "^5.3.1",
+    "@fontsource/noto-sans-devanagari": "^5.3.2",
+    "@fontsource/noto-sans-gujarati": "^5.3.1",
+    "@fontsource/noto-sans-kannada": "^5.3.1",
+    "@fontsource/noto-sans-tamil": "^5.3.1",
+    "lucide-react": "^0.511.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-icons": "^5.5.0",
-    "react-router-dom": "^7.9.6",
-    "three": "^0.182.0",
-    "zustand": "^5.0.8"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
-    "autoprefixer": "^10.4.22",
-    "eslint": "^9.39.1",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.24",
-    "globals": "^16.5.0",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.17",
+    "fflate": "^0.8.4",
+    "prettier": "^3.10.3",
     "vite": "^7.2.4"
   }
 }

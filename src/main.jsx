@@ -1,12 +1,65 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import './index.css';
-import App from './App.jsx';
-
-const rootElement = document.getElementById('root');
-const root = createRoot(rootElement);
-
-root.render(
-  // Remove <StrictMode> to avoid double-mount in dev
-  <App />
-);
+import { lazy, Suspense, useLayoutEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/inter'
+import '@fontsource/caveat/latin-600.css'
+import './base.css'
+import './sky.css'
+import { themes, moveTo } from './themes'
+import { Entrance, Cover } from './Entrance'
+import { Welcome, Dock } from './Chrome'
+import Gallery from './Gallery'
+import Music from './Music'
+const Studio = lazy(() => import('./Studio'))
+const Worlds = lazy(() => import('./Worlds'))
+const Play = lazy(() => import('./Play'))
+const initial = location.hash.slice(1)
+history.scrollRestoration = 'manual'
+function App() {
+  const [theme, choose] = useState(Object.hasOwn(themes, initial) ? initial : 'lily')
+  const [intro, setIntro] = useState(!Object.hasOwn(themes, initial))
+  const [docked, showDock] = useState(!intro)
+  const [grid, setGrid] = useState(false)
+  const [atEnd, setAtEnd] = useState(false)
+  const [revision, bump] = useState(0)
+  const home = () =>
+    intro
+      ? moveTo(
+          document.querySelector('.entrance').offsetHeight -
+            document.querySelector('.studio-stage').offsetHeight,
+        )
+      : moveTo(0)
+  function select(id) {
+    choose(id)
+    setIntro(false)
+    showDock(true)
+    setGrid(false)
+    bump((n) => n + 1)
+    history.replaceState(null, '', '#' + id)
+  }
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [revision])
+  const Content = theme === 'lily' ? Studio : ['arcade', 'race'].includes(theme) ? Play : Worlds
+  return (
+    <div className={'portfolio theme-' + theme}>
+      <Welcome />
+      <Dock show={docked && !grid && !atEnd} openGrid={() => setGrid(true)} home={home} />
+      <Music />
+      <main key={revision} inert={grid} className={atEnd ? 'leaving' : ''}>
+        {intro ? <Entrance showDock={showDock} openGrid={() => setGrid(true)} /> : <Cover theme={theme} />}
+        <Suspense fallback={<div className="loading">Opening {themes[theme]}…</div>}>
+          <Content theme={theme} />
+        </Suspense>
+      </main>
+      <Gallery
+        current={theme}
+        direct={grid}
+        close={() => setGrid(false)}
+        select={select}
+        revision={revision}
+        atEnd={setAtEnd}
+      />
+    </div>
+  )
+}
+createRoot(document.getElementById('root')).render(<App />)

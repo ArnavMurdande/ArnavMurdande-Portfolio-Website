@@ -1,0 +1,262 @@
+.atlas {
+  height: 190svh;
+  --out: 0;
+}
+.atlas:not(.browsing) .field {
+  opacity: clamp(0, (var(--out) - 0.26) * 1.8, 1);
+  transform: scale(calc(1.66 - 0.66 * var(--out)));
+  pointer-events: none;
+}
+.atlas .exit-print {
+  opacity: clamp(0, (1 - var(--out)) * 5, 1);
+}
+.atlas.browsing .grid-help,
+.atlas.browsing .grid-back {
+  animation: hello 0.4s var(--silk);
+}
+.atlas-view:has(.field[inert]) .exit-print {
+  pointer-events: none;
+}
+.atlas-view:has(.field[inert]) .exit-print > div {
+  pointer-events: auto;
+}
+.atlas-view,
+.field {
+  background:
+    radial-gradient(#16234438 0.8px, transparent 1px) 0 0 /22px 22px,
+    radial-gradient(ellipse, white 12%, #e4ecfe 86%);
+}
+.atlas-view {
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio main[inert] {
+    animation: gallery-away 0.65s var(--silk) both;
+  }
+}
+@keyframes gallery-away {
+  to {
+    translate: 0 -24svh;
+    opacity: 0.3;
+  }
+}
+.summoned .atlas-view {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  animation: gallery-in 0.65s var(--silk);
+}
+@keyframes gallery-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.exit-print {
+  width: calc(100% - (100% - clamp(186px, 24.4vw, 415px)) * var(--out));
+  height: calc(100% - (100% - clamp(135px, 17vw, 291px)) * var(--out));
+  transform: rotate(calc(-4deg * var(--out)));
+  position: relative;
+  box-shadow: 0 10px 22px #241d1529;
+}
+.exit-print img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70%;
+}
+.exit-print > div {
+  position: absolute;
+  inset: 0;
+  background: #18161366;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  opacity: clamp(0, 1 - var(--out) * 1.7, 1);
+}
+.exit-print a {
+  font-size: clamp(32px, 7vw, 160px);
+  font-weight: 630;
+  letter-spacing: -0.075em;
+  white-space: nowrap;
+}
+.exit-print a svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+.exit-print button {
+  padding: 13px 20px;
+  border-radius: 40px;
+  background: white;
+  color: black;
+  white-space: nowrap;
+}
+.exit-lily {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 85% 26%, #ffffffbf, transparent 46%),
+    linear-gradient(130deg, #f8fbff, #dfedff 50%, #c9c5ff);
+}
+.exit-lily img {
+  height: 108%;
+  width: 58%;
+  right: 0;
+  bottom: -8%;
+  object-fit: fill;
+}
+.exit-lily > div {
+  background: none;
+  color: #10183c;
+  padding-left: 7%;
+  align-items: flex-start;
+  gap: 1.65rem;
+}
+.exit-lily a {
+  font-size: min(6.1vw, 12svh);
+}
+.exit-lily a svg {
+  color: #5552dd;
+  transition: transform 0.25s ease;
+}
+.exit-lily a:is(:hover, :focus-visible) svg {
+  transform: translate(6px, -6px);
+}
+.exit-lily button {
+  background: #131d41;
+  color: white;
+}
+.exit-lily button:hover {
+  background: #504adc;
+}
+@media (max-aspect-ratio: 1/1) {
+  .exit-lily img {
+    width: 100%;
+    height: 62%;
+    bottom: 34%;
+    object-fit: contain;
+    object-position: center bottom;
+    mask-image: linear-gradient(#000 73%, transparent 99%);
+  }
+  .exit-lily > div {
+    align-items: center;
+    padding: 0 0 12svh;
+    justify-content: flex-end;
+  }
+  .exit-lily a {
+    font-size: 11vw;
+  }
+}
+.field {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  perspective: max(920px, 108vw);
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.field:active {
+  cursor: grabbing;
+}
+.field > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+.postcard {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--lean));
+}
+.postcard span {
+  display: block;
+  box-shadow:
+    0 8px 16px #20130522,
+    0 1px 3px #0d0b0430;
+  background: #fffdf7;
+  padding: 4% 4% 2%;
+  transition:
+    transform 0.4s var(--silk),
+    box-shadow 0.4s;
+  animation: drift 6s ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+@keyframes drift {
+  from {
+    translate: 0 -6px;
+  }
+  to {
+    translate: 0 6px;
+  }
+}
+.postcard img {
+  width: 100%;
+  aspect-ratio: 1.64;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.postcard .lily-tile,
+body > .lily-tile {
+  object-fit: contain;
+  background: linear-gradient(127deg, #f8faff, #dfedff 53%, #cec8ff);
+}
+.postcard em {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    600 clamp(20px, 2vw, 34px)/1.4 Caveat,
+    cursive;
+}
+@media (hover: hover) {
+  .postcard:hover {
+    z-index: 2;
+  }
+  .postcard:is(:hover, :focus-visible) span {
+    transform: rotate(calc(-1 * var(--lean))) scale(1.08);
+    box-shadow: 0 17px 35px #1a244c44;
+    outline: 2px solid var(--ember);
+  }
+}
+.grid-back,
+.grid-help {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 26px;
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: 530;
+}
+.grid-back {
+  top: var(--edge);
+  left: var(--edge);
+}
+.grid-help {
+  bottom: var(--edge);
+  background: #101010ea;
+  color: #fff;
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .grid-help {
+    font-size: 12px;
+    left: var(--edge);
+  }
+}

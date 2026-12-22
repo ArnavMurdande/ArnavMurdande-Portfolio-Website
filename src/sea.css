@@ -1,0 +1,239 @@
+@media (prefers-reduced-motion: no-preference) {
+  .w-swell path {
+    animation: tide var(--tide) linear infinite var(--direction);
+  }
+  @keyframes tide {
+    to {
+      transform: translateX(200px);
+    }
+  }
+}
+.w-voyage .w-isles button[aria-pressed='true'] {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+.w-isles button svg {
+  width: 144%;
+  left: -22%;
+  top: -27%;
+  animation: none;
+  filter: drop-shadow(0 2px 0 white) drop-shadow(0 4px 2px #47280d77);
+}
+.w-voyage .w-isles button[aria-pressed='true']:focus-visible {
+  outline: 3px solid;
+}
+.crew-sticker {
+  width: clamp(95px, 11vw, 158px);
+  aspect-ratio: 1;
+  position: absolute;
+  right: -4%;
+  top: 0;
+  translate: 0 -56%;
+  background: url(/worlds/crew.webp) left center/200% auto no-repeat;
+  filter: drop-shadow(0 4px 3px #63362047);
+}
+.crew-sticker.cook {
+  background-position: right center;
+}
+.w-log:has(.crew-sticker) .w-wheel {
+  display: none;
+}
+.w-log:has(.crew-sticker) .w-crew {
+  padding-right: 12%;
+}
+.deckhand {
+  position: absolute;
+  left: 4%;
+  width: clamp(100px, 10vw, 145px);
+  top: 0;
+  translate: 0 -96%;
+  pointer-events: none;
+}
+.deckhand > svg {
+  display: block;
+  width: 100%;
+}
+.deckhand .arm {
+  position: absolute;
+  left: 64%;
+  top: 74%;
+  width: 10%;
+  height: 14%;
+  background: #ffb479;
+  border: 2px solid #391f20;
+  border-right: 0;
+  border-radius: 15px 0 0 15px;
+}
+.arm svg {
+  height: 720%;
+  width: auto;
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  translate: -4% -79%;
+}
+.roast {
+  opacity: 0;
+}
+.w-voyage .w-experience-section .w-log {
+  margin-top: 82px;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reach .arm {
+    animation: snatch 7s cubic-bezier(0.65, 0.01, 0.33, 1) infinite;
+  }
+  .reach .roast {
+    animation: meal 7s steps(1) infinite;
+  }
+  @keyframes snatch {
+    0%,
+    24%,
+    59%,
+    100% {
+      width: 10%;
+    }
+    38%,
+    43% {
+      width: 105vw;
+    }
+    57% {
+      width: 4%;
+    }
+  }
+  @keyframes meal {
+    40% {
+      opacity: 1;
+    }
+    82% {
+      opacity: 0;
+    }
+  }
+}
+.sea-box {
+  align-self: center;
+  justify-self: center;
+  background: #11314a;
+  color: #fff5dc;
+  box-shadow:
+    0 0 0 3px #6a381a,
+    0 0 0 8px #fac76f,
+    0 0 0 11px #6a381a,
+    0 24px 30px #54251148;
+  border-radius: 22px;
+  overflow: hidden;
+  text-align: center;
+  width: 95%;
+  max-width: 520px;
+  user-select: none;
+}
+.sea-box canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+}
+.sea-bar,
+.sea-box [role='status'] {
+  padding: 12px 18px;
+}
+.sea-box [role='status'] {
+  font-size: clamp(12px, 1.2vw, 16px);
+  font-weight: 600;
+}
+.sea-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.sea-bar b {
+  font: 400 clamp(21px, 2vw, 34px) var(--display);
+  color: #ffdd8a;
+}
+.sea-box .sea-bar button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 15px;
+  background: #ffcc65;
+  color: #472417;
+  font-weight: 700;
+  border-radius: 40px;
+  min-height: 40px;
+}
+.w-credentials-section .pearls {
+  order: 2;
+  max-width: 450px;
+}
+.pearl-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 10px;
+  background: #0a2138;
+}
+.pearl-grid button {
+  aspect-ratio: 1;
+  border-radius: 23%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(at 38% 16%, #fff6, transparent 52%), var(--gem);
+  box-shadow:
+    inset 0 2px 1px #fffc,
+    inset 0 -5px 1px #10204055;
+}
+.pearl-grid button svg {
+  width: 64%;
+  height: auto;
+  filter: drop-shadow(0 2px 0 #23152788);
+}
+.pearl-grid button:is(:hover, [aria-pressed='true'], .gleam) {
+  outline: 3px solid #ffdd57;
+  z-index: 1;
+  transform: scale(0.92);
+  filter: brightness(1.3);
+}
+.w-voyage .w-credentials-section .w-coins {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.worlds.w-voyage .w-credentials-section .w-coins button {
+  min-width: 0;
+  min-height: 38px;
+  border-radius: 14px;
+  white-space: nowrap;
+  padding: 2px;
+  font-size: clamp(0.58rem, 1.02vw, 0.87rem);
+}
+.w-voyage .w-credentials-section .w-log {
+  padding-inline: clamp(16px, 2.5vw, 36px);
+}
+@media (min-width: 851px) {
+  .w-voyage .w-credentials-section .w-sail {
+    grid-template-columns: minmax(0, 1.19fr) minmax(0, 1fr);
+    gap: 4%;
+  }
+}
+@media (max-width: 850px) {
+  .w-voyage .w-log:has(.crew-sticker) {
+    margin-top: 35px;
+  }
+  .w-voyage .w-sail:has(.sea-box) {
+    gap: 42px;
+  }
+  .w-voyage .w-sail:has(.sea-box) .sea-box {
+    order: 2;
+  }
+}
+@media (max-width: 370px) {
+  .worlds.w-voyage .w-credentials-section .w-coins button {
+    font-size: 0.51rem;
+    letter-spacing: -0.02em;
+  }
+  .sea-bar {
+    padding-inline: 10px;
+  }
+}

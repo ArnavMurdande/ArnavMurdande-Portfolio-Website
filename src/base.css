@@ -1,0 +1,312 @@
+@import './device.css';
+@import './extras.css';
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+  padding: 0;
+}
+html {
+  scrollbar-width: none;
+  overscroll-behavior: none;
+  background: #f6efe7;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+body {
+  font:
+    16px 'Inter Variable',
+    Arial,
+    sans-serif;
+  color: #110f0d;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+a {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+a {
+  text-decoration: none;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #ff640e;
+  outline-offset: 4px;
+}
+button:disabled {
+  cursor: default;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+::selection {
+  color: white;
+  background: #f56523;
+}
+:root {
+  --edge: clamp(18px, 2.5vw, 50px);
+  --ember: #ff660c;
+  --silk: cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+.welcome {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  background: #121110;
+  color: white;
+  display: grid;
+  place-items: center;
+  z-index: 300;
+  overflow: hidden;
+}
+.welcome span {
+  font:
+    600 clamp(36px, 10vw, 140px)/1.5 'Inter Variable',
+    'Noto Sans Devanagari',
+    'Noto Sans Kannada',
+    'Noto Sans Gujarati',
+    'Noto Sans Bengali',
+    'Noto Sans Tamil',
+    sans-serif;
+  animation: hello 0.23s var(--silk);
+}
+.welcome span:lang(en),
+.welcome span:lang(de),
+.welcome span:lang(fr),
+.welcome span:lang(es) {
+  letter-spacing: -0.07em;
+}
+.welcome small {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  display: flex;
+  gap: 6px;
+}
+.welcome i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  transition: width 0.4s linear;
+  background: var(--ember);
+}
+.welcome.finished {
+  animation: leave 0.84s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+@keyframes hello {
+  from {
+    opacity: 0;
+    transform: translateY(0.13em);
+    clip-path: inset(0 0 45%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+@keyframes leave {
+  to {
+    transform: translateY(-101%);
+    border-radius: 0 0 25% 25%;
+  }
+}
+.mark {
+  display: inline-block;
+  font:
+    bold italic 32px/1 'Times New Roman',
+    serif;
+  letter-spacing: -0.153em;
+  transform: skewX(-13deg);
+  padding-right: 0.15em;
+}
+.dock-wrap {
+  position: fixed;
+  z-index: 50;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translate(-50%, -155%);
+  opacity: 0;
+  transition:
+    transform 0.55s var(--silk),
+    opacity 0.35s;
+  color: #101010;
+}
+.dock-wrap.visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+.dock,
+.jump-list,
+.music-pane,
+.audio-toggle,
+.grid-help,
+.grid-back {
+  background: #fffcf4cf;
+  backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid #fffc;
+  box-shadow:
+    0 6px 25px #26140815,
+    0 2px 4px #24140a0a;
+}
+.dock,
+.dock > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dock {
+  padding: 5px 10px;
+  border-radius: 40px;
+  gap: 2px;
+}
+.dock > * {
+  border-radius: 30px;
+  height: 40px;
+  width: 42px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+  font-size: 20px;
+}
+.dock > *:hover,
+.audio-toggle:hover,
+.grid-back:hover {
+  background: white;
+  transform: translateY(-2px);
+}
+.dock .mark {
+  font-size: 23px;
+  margin-right: 5px;
+}
+.dock .resume {
+  background: #131210;
+  color: white;
+  gap: 8px;
+  width: auto;
+  font-size: 13px;
+  padding: 0 17px;
+  font-weight: 550;
+  margin: 0 5px;
+}
+.dock .resume:hover {
+  background: #383530;
+}
+.jump-list {
+  display: grid;
+  margin-top: 6px;
+  border-radius: 24px;
+  padding: 12px;
+  max-height: 70dvh;
+  overflow: auto;
+  animation: hello 0.3s var(--silk);
+}
+.jump-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  letter-spacing: -0.04em;
+  font-size: 19px;
+  padding: 9px 12px;
+  border-radius: 16px;
+}
+.jump-list button:hover {
+  background: #fff;
+}
+.loading {
+  height: 100svh;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 500px) {
+  .dock {
+    gap: 0;
+    padding: 4px;
+  }
+  .dock > * {
+    width: min(11vw, 40px);
+    font-size: 18px;
+  }
+  .dock .mark {
+    margin: 0 2px;
+    font-size: 20px;
+  }
+  .dock .resume {
+    font-size: 12px;
+    padding: 0 10px;
+    margin: 0 2px;
+    gap: 4px;
+  }
+  .mark {
+    font-size: 25px;
+  }
+}
+/* Titles lift out of a mask while the two halves cross the viewport at different speeds. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.w-impasto, .w-mumbai, .w-voyage, .pg) :is(.w-header, .pg-title) {
+      animation: chapter-type linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    :is(.w-transit, .w-room, .w-sail, .pg-split) > :first-child,
+    :is(.w-transit, .w-room, .w-sail, .pg-split) > :last-child {
+      animation: chapter-shift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    :is(.w-transit, .w-room, .w-sail, .pg-split) > :last-child {
+      --travel: -1;
+    }
+  }
+}
+@keyframes chapter-type {
+  from {
+    clip-path: inset(0 -20% 100%);
+    translate: 0 1.6rem;
+  }
+  to {
+    clip-path: inset(-25% -20%);
+    translate: 0;
+  }
+}
+@keyframes chapter-shift {
+  from {
+    translate: 0 calc(6svh * var(--travel, 1));
+  }
+  22%,
+  78% {
+    translate: none;
+  }
+  to {
+    translate: 0 calc(-6svh * var(--travel, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
