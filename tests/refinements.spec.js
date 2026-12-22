@@ -52,7 +52,7 @@ test('dock hover animations, fixed hero pose and still contact artwork', async (
   await expect(page.locator('.resume-roll span').first()).toHaveCSS('animation-name', 'roll-letter')
   await expect(page.locator('.exit-lily img')).toHaveAttribute('src', '/art/porcelain.webp')
 })
-test('tilt, phone-only notch, full-screen scroll hold and theme postcards', async ({ page }) => {
+test('tilt, notch-free devices, full-screen scroll hold and theme postcards', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.addInitScript(() => sessionStorage.setItem('am-visited', '1'))
   await page.goto('/')
@@ -74,20 +74,35 @@ test('tilt, phone-only notch, full-screen scroll hold and theme postcards', asyn
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height })
-    await page.evaluate(() => scrollTo(0, innerHeight * 1.47))
+    const phone = width <= height
+    if (phone) {
+      await page.evaluate(() => scrollTo(0, 0))
+      await expect.poll(notch).toBe('none')
+      await page.evaluate(() => scrollTo(0, innerHeight * 1.1))
+      await expect
+        .poll(() => hero.evaluate((el) => el.getBoundingClientRect().width / innerWidth))
+        .toBeLessThan(0.93)
+      await expect
+        .poll(() => hero.evaluate((el) => el.getBoundingClientRect().width / innerWidth))
+        .toBeGreaterThan(0.77)
+      expect(await notch()).toBe('none')
+    }
+    await page.evaluate((k) => scrollTo(0, innerHeight * k), phone ? 2.94 : 1.47)
+    await expect.poll(() => hero.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(width, 0)
     await expect(hero).toHaveCSS('height', height + 'px')
-    expect(await notch()).toBe(width > height ? 'none' : '""')
-    if (width <= height)
-      expect(await hero.evaluate((el) => getComputedStyle(el, '::after').opacity)).toBe('1')
+    expect(await notch()).toBe('none')
     await expect(page.locator('.typeset')).toHaveCSS('opacity', '1')
     await expect(page.locator('#skills')).not.toBeInViewport()
-    await page.evaluate(() => scrollTo(0, innerHeight * 1.8))
+    await page.evaluate((k) => scrollTo(0, innerHeight * k), phone ? 3.385 : 1.8)
     await expect
       .poll(() => page.locator('.typeset').evaluate((e) => Number(getComputedStyle(e).opacity)))
       .toBeCloseTo(0.46, 1)
   }
   await page.locator('.dock [aria-label="Themes"]').click()
-  for (const [name, file] of [['Arcade', 'arcade-city'], ['Mumbai', 'mumbai']]) {
+  for (const [name, file] of [
+    ['Arcade', 'arcade-city'],
+    ['Mumbai', 'mumbai'],
+  ]) {
     const card = page.locator(`.postcard[aria-label="${name}"] img`).first()
     await expect(card).toHaveAttribute('src', `/art/${file}.webp`)
   }
@@ -103,7 +118,9 @@ test('compact player survives collapse, supports pointer drag and shows no scrol
   await expect(page.locator('.song-video iframe')).toBeVisible()
   await page.getByLabel('Minimize player').click()
   await expect(page.locator('.music-pane')).toHaveAttribute('data-side', 'right')
-  const hasScrollbar = await page.locator('.music-pane').evaluate((el) => getComputedStyle(el).overflow !== 'hidden' || el.scrollHeight > el.clientHeight + 1)
+  const hasScrollbar = await page
+    .locator('.music-pane')
+    .evaluate((el) => getComputedStyle(el).overflow !== 'hidden' || el.scrollHeight > el.clientHeight + 1)
   expect(hasScrollbar).toBe(false)
   const grip = await page.locator('.song-grip').boundingBox()
   await page.mouse.move(grip.x + 10, grip.y + 10)

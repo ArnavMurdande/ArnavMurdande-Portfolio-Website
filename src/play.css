@@ -1090,73 +1090,408 @@
   }
 }
 
+/* The same controls remain mounted when the viewport switches to fullscreen. */
+.pg-race .pg-machine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'brand score' 'race race' 'controls controls';
+  background: #101218;
+  border-radius: 14px;
+  isolation: isolate;
+}
+.race-title {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0 9px 14px;
+}
+.race-title span {
+  font:
+    italic 700 clamp(15px, 1.4vw, 21px) PlayRace,
+    sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.race-title i {
+  display: inline-block;
+  vertical-align: -0.08em;
+  width: 11px;
+  height: 0.92em;
+  margin: 0 7px;
+  background: #ff3126;
+  transform: skew(-20deg);
+  box-shadow:
+    -5px 0 0 -1px #111,
+    -8px 0 0 -1px #ff3126;
+}
+.race-title strong {
+  color: #fc4e41;
+}
+.race-title div {
+  display: flex;
+  gap: 6px;
+}
+.race-title button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff21;
+  background: #ffffff0c;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+}
+.race-title button:hover {
+  background: #ffffff20;
+}
+.pg-race .pg-screen {
+  grid-area: race;
+  align-self: center;
+}
+.pg-race .pg-machine .pg-readout {
+  grid-area: score;
+  border: none;
+  gap: 14px;
+  padding: 9px 12px;
+  justify-content: flex-end;
+  font: 600 13px/1.1 monospace;
+  letter-spacing: 0.02em;
+}
+.pg-race .pg-machine .pg-readout button {
+  font: italic 700 17px PlayRace;
+  min-height: 42px;
+  padding: 9px 17px;
+  border-radius: 7px;
+  justify-content: center;
+}
+.pg-race .pg-readout button svg {
+  width: 17px;
+}
+.pg-race .pg-help {
+  grid-area: controls;
+  gap: 9px;
+  padding: 11px 13px;
+}
 .pg-race .pg-help span {
   font:
-    600 13px/1.45 Inter,
+    500 12px/1.55 Inter,
     sans-serif;
+  color: #d7d9e1;
   flex: 1;
 }
-.pg-race .pg-help .race-brake,
-.pg-race .pg-help .race-expand {
-  background: #414650;
+.pg-race .pg-help b {
+  font-size: 14px;
+  color: white;
 }
-.pg-race .pg-help .race-expand {
-  font: 22px/1 Arial;
-  padding: 11px;
+.pg-race .pg-help em {
+  margin-inline: 5px;
+  color: #747c93;
+}
+.pg-race .pg-help button {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 7px;
+  min-height: 44px;
+}
+.pg-race .pg-help .race-brake {
+  background: #323746;
+}
+.pg-race .pg-help button:active {
+  background: white;
+  color: #111;
 }
 .pg-race .pg-machine.race-wide {
   position: fixed;
   inset: 0;
   z-index: 1200;
+  translate: none;
+  animation: none;
   margin: auto;
-  width: min(100vw, calc((100dvh - 144px) * 1.745));
-  height: max-content;
-  box-shadow: 0 0 0 120vmax #090a0ef5;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at center, #252b3d, #090b10 80%);
+  align-content: center;
+  justify-content: center;
+  --stage: min(100vw, calc((100dvh - 138px) * 1.74545));
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-inline: calc((100vw - var(--stage)) / 2);
 }
 body:has(.race-wide) {
   overflow: hidden;
 }
+body:has(.race-wide) :is(.dock-wrap, .audio-toggle) {
+  visibility: hidden;
+}
+.pg-race .race-wide .pg-help span {
+  font-size: 14px;
+}
+.pg-race .race-wide .pg-help button {
+  min-width: 118px;
+}
+@media (max-width: 960px) {
+  .pg-race .pg-machine:not(.race-wide) .race-title span {
+    font-size: 0;
+  }
+  .pg-race .pg-machine:not(.race-wide) .race-title {
+    justify-content: start;
+    gap: 0;
+    padding-left: 8px;
+  }
+  .pg-race .pg-machine .pg-readout {
+    font-size: 12px;
+    gap: 8px;
+    padding-inline: 7px;
+  }
+  .pg-race .pg-machine .pg-readout button {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+}
 @media (max-width: 600px) {
+  .pg-race .race-title span {
+    display: none;
+  }
+  .pg-race .race-title {
+    padding-left: 6px;
+  }
+  .pg-race .pg-machine .pg-readout span {
+    font-size: 11px;
+    max-width: 69px;
+    line-height: 1.35;
+  }
   .pg-race .pg-help {
     flex-wrap: wrap;
     justify-content: center;
+    padding: 10px;
   }
   .pg-race .pg-help span {
-    flex: 1 0 100%;
+    flex-basis: 100%;
     text-align: center;
-    font-size: 11px;
   }
   .pg-race .pg-help button {
-    min-width: 52px;
+    flex: 1;
+  }
+  .pg-race .pg-finish span {
+    font-size: 12px;
   }
 }
-@media (orientation: portrait) {
+@media (max-height: 560px) and (orientation: landscape), (orientation: landscape) and (pointer: coarse) {
   .pg-race .pg-machine.race-wide {
-    width: 100vw;
+    --rail: clamp(76px, 11.5vw, 110px);
+    padding: 0;
+    grid-template-areas: 'brand race controls' 'score race controls';
+    grid-template-columns: var(--rail) min(
+        calc(100vw - var(--rail) * 2 - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+        174.5dvh
+      ) var(--rail);
+    grid-template-rows: 1fr 1fr;
   }
-}
-@media (max-height: 540px) and (orientation: landscape) {
-  .pg-race .pg-machine.race-wide {
-    width: min(100vw, calc(100dvh * 1.745 + 184px));
-    display: grid;
-    grid-template-columns: 92px 1fr 92px;
-    align-items: center;
+  .race-wide .race-title {
+    align-self: end;
+    justify-content: center;
+    padding: 9px 0;
   }
+  .race-wide .race-title div,
   .race-wide .pg-readout,
   .pg-race .race-wide .pg-help {
     display: flex;
     flex-direction: column;
-    padding: 8px;
+    justify-content: center;
     text-align: center;
   }
-  .race-wide .pg-readout {
-    font-size: 14px;
-  }
+  .race-wide .race-title span,
   .pg-race .race-wide .pg-help span {
     display: none;
   }
+  .pg-race .race-wide .pg-readout {
+    align-self: start;
+    justify-content: start;
+    gap: 9px;
+  }
   .pg-race .race-wide .pg-readout button {
-    padding: 10px 5px;
     font-size: 12px;
+    padding: 6px;
+    max-width: 100%;
+  }
+  .pg-race .race-wide .pg-readout button svg {
+    display: none;
+  }
+  .pg-race .race-wide .pg-help {
+    padding: 6px;
+  }
+  .pg-race .race-wide .pg-help button {
+    width: 100%;
+    flex: none;
+    min-width: 0;
+    font-size: 14px;
+    padding: 10px 2px;
+    min-height: 74px;
+    flex-direction: column;
+  }
+}
+.race-pad {
+  display: none;
+}
+.pg-race .pg-machine {
+  scroll-margin-top: 96px;
+}
+.pg-race .pg-machine :is(.pg-help, .race-pad) button {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (orientation: portrait) and (max-width: 850px), (orientation: portrait) and (pointer: coarse) {
+  .pg-race .pg-machine.race-wide {
+    grid-template-areas: 'brand score' 'race race' 'controls controls' 'steering steering';
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pg-race .race-wide .race-pad {
+    display: flex;
+    grid-area: steering;
+    gap: 9px;
+    padding: 0 10px;
+  }
+  .race-pad button {
+    border: 1px solid #ffffff36;
+    flex: 1;
+    font: bold 31px/1 Arial;
+    color: white;
+    background: linear-gradient(#364058, #222837);
+    border-radius: 12px;
+    min-height: clamp(52px, 10dvh, 92px);
+  }
+  .race-pad button:active {
+    background: white;
+    color: #0c1426;
+  }
+  .pg-race .race-wide .pg-help span {
+    font-size: 0;
+  }
+  .pg-race .race-wide .pg-help span > * {
+    display: none;
+  }
+  .pg-race .race-wide .pg-help span:before {
+    content: 'Hold the arrows to steer or drag on the track';
+    font-size: 12px;
+  }
+  .pg-race .race-wide .pg-help button {
+    min-height: clamp(44px, 7dvh, 66px);
+    min-width: 0;
+  }
+  .pg-race .race-wide .pg-readout span {
+    max-width: 90px;
+    white-space: normal;
+  }
+}
+@media (max-width: 375px) {
+  .pg-race .pg-machine .pg-readout button svg {
+    display: none;
+  }
+  .pg-race .pg-machine .pg-readout button {
+    padding-inline: 7px;
+  }
+  .pg-race .pg-machine .pg-readout span {
+    max-width: 60px;
+  }
+}
+/* Thumb controls stay usable when the other pointer is holding boost. */
+@media (max-width: 850px), (pointer: coarse) {
+  .pg-race .pg-machine:not(.race-wide) {
+    grid-template-areas: 'brand score' 'race race' 'steering controls';
+    grid-template-columns: 1fr 1fr;
+  }
+  .pg-race .pg-machine:not(.race-wide) .race-pad {
+    grid-area: steering;
+    display: flex;
+    gap: 6px;
+    padding: 10px 3px 10px 8px;
+  }
+  .pg-race .pg-machine:not(.race-wide) .race-pad button {
+    flex: 1;
+    border-radius: 8px;
+    background: #252b38;
+    color: #fff;
+    font: 700 24px/1 Arial;
+    min-height: 46px;
+  }
+  .pg-race .pg-machine:not(.race-wide) .race-pad button:active {
+    background: #fff;
+    color: #20232b;
+  }
+  .pg-race .pg-machine:not(.race-wide) .pg-help {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 10px 8px 10px 3px;
+  }
+  .pg-race .pg-machine:not(.race-wide) .pg-help button {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 2px;
+    min-height: 46px;
+    font-size: clamp(12px, 3.3vw, 15px);
+  }
+  .pg-race .pg-machine:not(.race-wide) .pg-help span,
+  .pg-race .pg-machine:not(.race-wide) .pg-help svg {
+    display: none;
+  }
+  .pg-race .pg-machine:not(.race-wide) .pg-readout span {
+    font-size: 11px;
+    line-height: 1.25;
+    max-width: 66px;
+  }
+  .pg-race .pg-machine:not(.race-wide) .pg-readout button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 410px) {
+  .pg-race .pg-machine:not(.race-wide) .pg-readout button svg {
+    display: none;
+  }
+  .pg-race .pg-machine:not(.race-wide) .pg-readout {
+    gap: 4px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape), (orientation: landscape) and (pointer: coarse) {
+  .pg-race .pg-machine.race-wide {
+    grid-template-areas: 'brand race controls' 'score race controls' 'steering race controls';
+    grid-template-rows: 1fr auto 1fr;
+  }
+  .pg-race .race-wide .race-pad {
+    grid-area: steering;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px;
+    justify-content: center;
+  }
+  .pg-race .race-wide .race-pad button {
+    min-height: 38px;
+    max-height: 62px;
+    flex: 1;
+    color: #fff;
+    border-radius: 8px;
+    background: #2a3347;
+    font-size: 21px;
+  }
+  .pg-race .race-wide .race-pad button:active {
+    color: #111;
+    background: white;
+  }
+  .pg-race .race-wide .race-title {
+    align-self: center;
+    padding: 2px 0;
+  }
+  .pg-race .race-wide .pg-readout {
+    padding: 3px 6px;
   }
 }

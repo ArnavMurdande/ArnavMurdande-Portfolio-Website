@@ -1,3 +1,5 @@
+import { Effects, unlock, motor, cue } from './gameAudio'
+import { Maximize, Minimize, ChevronsUp, Disc3 } from 'lucide-react'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   ArrowUpRight,
@@ -176,6 +178,7 @@ function Skills({ race }) {
   const game = useRef(null)
   const running = phase === 'go'
   const [wide, expand] = useState(false)
+  const highRes = wide && Math.max(screen.width, screen.height) > 1200
   const [best, record] = useState(() => {
     try {
       return race ? Number(localStorage.getItem('summit-pb')) : 0
@@ -190,18 +193,36 @@ function Skills({ race }) {
       if (c && game.current) raceFrame(c, game.current, 0, () => {})
     })
   }, [race])
+  function full() {
+    unlock()
+    const box = canvas.current.closest('.pg-machine')
+    if (wide) {
+      if (document.fullscreenElement === box) document.exitFullscreen().catch(() => {})
+      expand(false)
+    } else {
+      expand(true)
+      box.requestFullscreen?.().catch(() => {})
+    }
+  }
   useEffect(() => {
     if (!wide) return
-    const close = (e) => {
+    function sync() {
+      if (!document.fullscreenElement) expand(false)
+    }
+    function close(e) {
       if (e.key === 'Escape') expand(false)
     }
+    document.addEventListener('fullscreenchange', sync)
     window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('fullscreenchange', sync)
+      window.removeEventListener('keydown', close)
+    }
   }, [wide])
   useEffect(() => {
     const el = canvas.current
     const c = el.getContext('2d')
-    const scale = race ? 1.25 : 1.5
+    const scale = race ? el.width / 960 : 1.5
     c.setTransform(scale, 0, 0, scale, 0, 0)
     if (!game.current) game.current = initRun(race)
     const g = game.current
@@ -214,15 +235,22 @@ function Skills({ race }) {
       return
     }
     let frame,
+      engine,
       last = performance.now()
     function tick(now) {
       if (el.closest('[inert]') || document.querySelector('dialog[open]')) {
         setPhase('pause')
         return
       }
-      const complete = renderFrame(c, g, race, Math.min(0.04, Math.max(0, (now - last) / 1000)), (name) =>
-        setFound((old) => [...old, name]),
-      )
+      const complete = renderFrame(c, g, race, Math.min(0.04, Math.max(0, (now - last) / 1000)), (name) => {
+        if (race) cue('pickup')
+        setFound((old) => [...old, name])
+      })
+      if (race) {
+        engine ??= motor()
+        engine?.update(g)
+        if (complete) cue('finish')
+      }
       last = now
       if (complete) {
         if (race && (!best || g.clock < best)) {
@@ -273,18 +301,28 @@ function Skills({ race }) {
     frame = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(frame)
+      engine?.stop()
+      g.dir = 0
+      g.aim = null
+      g.brake = false
+      g.turbo = false
       obs.disconnect()
       window.removeEventListener('keydown', key)
       window.removeEventListener('keyup', key)
       window.removeEventListener('blur', pause)
     }
-  }, [race, running])
+  }, [race, running, wide])
+  function holdDirection(dir) {
+    game.current.aim = null
+    game.current.dir = dir
+  }
   const steer = (e) => {
     if (!running || (race && e.pointerType === 'mouse' && !e.buttons)) return
     const box = canvas.current.getBoundingClientRect()
     game.current.aim = ((e.clientX - box.left) / box.width) * 600
   }
   function toggle() {
+    if (race) unlock()
     if (race && !running && !wide)
       canvas.current.closest('.pg-machine').scrollIntoView({ block: 'center', behavior: 'instant' })
     if (phase === 'end') {
@@ -296,6 +334,49 @@ function Skills({ race }) {
   return (
     <div className="pg-split">
       <div className={'pg-machine' + (wide ? ' race-wide' : '')}>
+        {race && (
+          <div className="race-title">
+            <span>
+              <i /> Summit <strong>Sprint</strong>
+            </span>
+            <div>
+              <Effects />
+              <button
+                className="race-expand"
+                aria-label={wide ? 'Exit large race' : 'Expand race'}
+                onClick={full}
+              >
+                {wide ? <Minimize size={19} /> : <Maximize size={19} />}
+              </button>
+            </div>
+          </div>
+        )}
+        {race && (
+          <div className="race-pad">
+            {[-1, 1].map((dir) => (
+              <button
+                key={dir}
+                disabled={!running}
+                aria-label={dir < 0 ? 'Steer left' : 'Steer right'}
+                onPointerDown={(e) => {
+                  if (e.pointerType === 'touch') e.preventDefault()
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  holdDirection(dir)
+                }}
+                onLostPointerCapture={() => {
+                  if (game.current.dir === dir) holdDirection(0)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === ' ' || e.key === 'Enter') holdDirection(dir)
+                }}
+                onKeyUp={() => holdDirection(0)}
+                onBlur={() => holdDirection(0)}
+              >
+                {dir < 0 ? '←' : '→'}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="pg-readout">
           <span>
             {phase === 'end' ? 'Final score' : race ? 'Pickups' : 'Hits'} {num(found.length)} /{' '}
@@ -317,8 +398,8 @@ function Skills({ race }) {
         <div className="pg-screen">
           <canvas
             ref={canvas}
-            width={race ? 1200 : 900}
-            height={race ? 688 : 720}
+            width={race ? (highRes ? 1920 : 1200) : 900}
+            height={race ? (highRes ? 1100 : 688) : 720}
             aria-label={race ? 'Skill race' : 'Skill shooter'}
             style={{ touchAction: running ? 'none' : 'pan-y' }}
             onPointerDown={(e) => {
@@ -344,24 +425,21 @@ function Skills({ race }) {
         </div>
         <div className="pg-help">
           <span>
-            ← → or drag to{' '}
-            {race
-              ? 'steer. Follow cyan gates to charge. ↓ Brake · ↑ Boost'
-              : 'aim. Your ship fires automatically.'}
+            {race ? (
+              <>
+                <b>← →</b> or drag to steer <em>·</em> <b>↓</b> Brake <em>·</em> <b>↑</b> Boost
+              </>
+            ) : (
+              '← → or drag to aim. Your ship fires automatically.'
+            )}
           </span>
           {race && (
             <>
               <button
-                className="race-expand"
-                aria-label={wide ? 'Exit large race' : 'Expand race'}
-                onClick={() => expand(!wide)}
-              >
-                {wide ? '↙' : '↗'}
-              </button>
-              <button
                 className="race-brake"
                 disabled={!running}
                 onPointerDown={(e) => {
+                  if (e.pointerType === 'touch') e.preventDefault()
                   e.currentTarget.setPointerCapture(e.pointerId)
                   game.current.brake = true
                 }}
@@ -372,7 +450,7 @@ function Skills({ race }) {
                 onKeyUp={() => (game.current.brake = false)}
                 onBlur={() => (game.current.brake = false)}
               >
-                Brake
+                <Disc3 size={17} /> Brake
               </button>
             </>
           )}
@@ -380,6 +458,7 @@ function Skills({ race }) {
             <button
               disabled={!running}
               onPointerDown={(e) => {
+                if (e.pointerType === 'touch') e.preventDefault()
                 e.currentTarget.setPointerCapture(e.pointerId)
                 game.current.turbo = true
               }}
@@ -396,7 +475,7 @@ function Skills({ race }) {
                 game.current.turbo = false
               }}
             >
-              Boost
+              <ChevronsUp size={18} /> Boost
             </button>
           )}
         </div>

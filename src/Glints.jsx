@@ -63,11 +63,11 @@ function animate(canvas, img) {
     `precision highp float;
  varying vec2 uv;
  uniform sampler2D art, flow;
- uniform float phase, aspect;
+ uniform float phase, aspect, strength;
  vec2 tangent(vec2 p){return (texture2D(flow,p).rg*2.-1.)*vec2(1.,aspect);}
  vec3 pigment(float t){
  vec2 p=uv;
- float distance=(t-.5)*.013;
+ float distance=(t-.5)*.013*strength;
  for(int i=0;i<3;i++)p-=distance*tangent(p);
  return texture2D(art,p).rgb;
  }
@@ -105,8 +105,11 @@ function animate(canvas, img) {
   gl.viewport(0, 0, canvas.width, canvas.height)
   gl.uniform1f(gl.getUniformLocation(program, 'aspect'), ratio)
   const phase = gl.getUniformLocation(program, 'phase')
+  const strength = gl.getUniformLocation(program, 'strength')
   return {
     draw(t) {
+      const k = Math.min(1, t / 2000)
+      gl.uniform1f(strength, k * k * (3 - 2 * k))
       gl.uniform1f(phase, (t % 4800) / 4800)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
@@ -128,54 +131,66 @@ export default function Glints({ image }) {
     let visible = false,
       frame,
       timer,
-      last = 0,
+      last,
+      start,
       paint
+    function align() {
+      const style = getComputedStyle(img)
+      canvas.style.objectPosition = style.objectPosition
+      canvas.style.objectFit = style.objectFit
+    }
     function draw(t) {
-      if (!paint) return
       if (canvas.closest('[inert]')) {
-        timer = setTimeout(refresh, 500)
+        timer = setTimeout(startPainting, 300)
         return
       }
-      if (t - last >= 32) {
-        paint.draw(t)
-        if (!last) canvas.style.opacity = '.94'
+      start ??= t
+      if (last === undefined || t - last >= 32) {
+        paint.draw(t - start)
+        if (last === undefined) canvas.style.opacity = '.94'
         last = t
       }
       frame = requestAnimationFrame(draw)
     }
-    function refresh() {
+    function startPainting() {
+      if (!visible || motion.matches || document.hidden || !img.naturalWidth) return
+      if (canvas.closest('[inert]')) {
+        timer = setTimeout(startPainting, 300)
+        return
+      }
+      align()
+      paint ??= animate(canvas, img)
+      if (paint) frame = requestAnimationFrame(draw)
+    }
+    function stop() {
       clearTimeout(timer)
       cancelAnimationFrame(frame)
-      last = 0
+      last = start = undefined
       canvas.style.opacity = '0'
-      if (!visible || motion.matches || document.hidden || !img.naturalWidth) return
-      timer = setTimeout(() => {
-        canvas.style.objectPosition = getComputedStyle(img).objectPosition
-        paint ??= animate(canvas, img)
-        if (paint) frame = requestAnimationFrame(draw)
-      }, 480)
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      refresh()
-    })
-    observer.observe(canvas)
-    const bindings = [
-      [window, 'scroll'],
-      [window, 'resize'],
-      [motion, 'change'],
-      [document, 'visibilitychange'],
-      [img, 'load'],
-      [document, 'close'],
-    ]
-    bindings.forEach(([target, event]) =>
-      target.addEventListener(event, refresh, { passive: true, capture: true }),
+    function refresh() {
+      stop()
+      if (visible && !motion.matches && !document.hidden) timer = setTimeout(startPainting, 120)
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting
+        refresh()
+      },
+      { rootMargin: '64px' },
     )
+    observer.observe(canvas)
+    window.addEventListener('resize', align)
+    motion.addEventListener('change', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    img.addEventListener('load', refresh)
     return () => {
       observer.disconnect()
-      bindings.forEach(([target, event]) => target.removeEventListener(event, refresh, true))
-      clearTimeout(timer)
-      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', align)
+      motion.removeEventListener('change', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+      img.removeEventListener('load', refresh)
+      stop()
       paint?.dispose()
     }
   }, [image])
@@ -190,7 +205,7 @@ export default function Glints({ image }) {
         pointerEvents: 'none',
         objectFit: 'cover',
         opacity: 0,
-        transition: 'opacity .65s',
+        transition: 'opacity 1.15s ease-in-out',
       }}
       ref={layer}
       aria-hidden="true"

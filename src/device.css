@@ -546,23 +546,7 @@
       inset 0 0 2px 1px #111;
   }
   .rim i {
-    width: 28%;
-    height: 4.5%;
-    border-radius: 50px;
-    top: 5.5%;
-    background: #0d0d0e;
-    z-index: 3;
     display: none;
-  }
-  .rim i:before {
-    content: '';
-    position: absolute;
-    top: 26%;
-    right: 11%;
-    height: 46%;
-    aspect-ratio: 1;
-    background: radial-gradient(#313349, #15131a);
-    border-radius: 50%;
   }
   .machine:before {
     top: 100%;

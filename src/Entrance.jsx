@@ -29,12 +29,13 @@ export function Cover({ theme, device = false }) {
     if (theme !== 'lily') return
     const cover = document.getElementById('hero')
     const stage = cover.closest('.entrance') || cover
-    let start, last, offset
+    let start, last, offset, frame, height
+    const mobile = matchMedia('(max-aspect-ratio:1/1)')
     const update = () => {
-      const progress = clamp((scrollY - start) / (innerHeight * 0.38))
+      const progress = clamp((scrollY - start) / (height * (mobile.matches ? 0.35 : 0.38)))
       const fade = reduced() ? +(progress > 0.5) : progress * progress * (3 - 2 * progress)
       // Move only the background after the screen fills the viewport.
-      const distance = reduced() ? 0 : Math.max(0, scrollY - start) / innerHeight
+      const distance = reduced() ? 0 : Math.max(0, scrollY - start) / height
       if (distance !== offset) {
         offset = distance
         const arc = (1 - Math.cos(distance * 1.6)) / 2
@@ -47,15 +48,27 @@ export function Cover({ theme, device = false }) {
       stage.classList.toggle('past-hero', fade === 1)
     }
     const measure = () => {
+      height = device ? stage.firstElementChild.offsetHeight : stage.offsetHeight
       const zoomDistance = device ? stage.offsetHeight - stage.firstElementChild.offsetHeight : 0
       start = zoomDistance + parseFloat(getComputedStyle(stage).marginBottom)
       update()
     }
     measure()
-    addEventListener('scroll', update, { passive: true })
+    function schedule() {
+      if (!frame && (last || scrollY >= start))
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          update()
+        })
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(stage)
+    addEventListener('scroll', schedule, { passive: true })
     addEventListener('resize', measure)
     return () => {
-      removeEventListener('scroll', update)
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      removeEventListener('scroll', schedule)
       removeEventListener('resize', measure)
     }
   }, [theme, device])
@@ -99,44 +112,90 @@ export function Entrance({ showDock, openGrid }) {
     drag = useRef(null)
   useLayoutEffect(() => {
     const el = wrap.current
+    const stage = el.firstElementChild
+    const machine = device.current
+    const screen = machine.querySelector('.cover')
+    const portrait = matchMedia('(max-aspect-ratio: 1/1)')
+    const quiet = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0,
       last = -1,
-      time = 0
+      time = 0,
+      travel,
+      startX,
+      startY,
+      lift,
+      docked
     const update = (now = performance.now()) => {
       frame = 0
-      const travel = el.offsetHeight - el.firstChild.offsetHeight
-      const target = clamp(scrollY / Math.max(1, travel))
+      const target = clamp(scrollY / travel)
       if (target === last) return
-      // Smooth discrete wheel steps. Catch up at either edge so the sticky handoff stays exact.
       const delta = Math.min(32, Math.max(10, now - time))
       time = now
       const instant =
         last < 0 ||
-        reduced() ||
-        scrollY > travel + innerHeight * 0.5 ||
-        scrollY === 0 ||
+        quiet.matches ||
+        scrollY > travel + innerHeight * (portrait.matches ? 0.93 : 0.5) ||
+        scrollY <= 0 ||
         Math.abs(target - last) < 0.001
-      const p = instant ? target : last + (target - last) * (1 - Math.exp(-delta / 48))
+      const smoothing = portrait.matches ? 82 : 48
+      const p = instant ? target : last + (target - last) * (1 - Math.exp(-delta / smoothing))
       if (!instant) frame = requestAnimationFrame(update)
+      const prev = last
       last = p
-      const zoom = reduced() ? +(p > 0.45) : p * p * (3 - 2 * p)
-      el.style.setProperty('--zoom', zoom)
-      el.style.setProperty('--hint', clamp(1 - p * 4))
-      el.style.setProperty('--enter', clamp((p - 0.78) * 5))
+      const zoom = quiet.matches ? +(p > 0.45) : p * p * (3 - 2 * p)
+      if (portrait.matches) {
+        // One compositor transform for the shell, type and flower. Never resize
+        // the container that defines the typography while a finger is scrolling.
+        const gap = 1 - zoom
+        machine.style.transform =
+          'translate3d(0,' +
+          lift * gap +
+          'px,0) scale(' +
+          (zoom + startX * gap) +
+          ',' +
+          (zoom + startY * gap) +
+          ')'
+        screen.style.borderRadius = 13 * gap + '% / ' + 6 * gap + '%'
+      } else el.style.setProperty('--zoom', zoom)
+      if (p <= 0.25 || prev <= 0.25) el.style.setProperty('--hint', clamp(1 - p * 4))
+      if (p >= 0.78 || prev >= 0.78 || prev < 0) el.style.setProperty('--enter', clamp((p - 0.78) * 5))
       el.classList.toggle('immersed', p > 0.9)
-      showDock(p > 0.82)
+      if (docked !== (p > 0.82)) {
+        docked = p > 0.82
+        showDock(docked)
+      }
       if (p > 0) release()
     }
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update)
+      if (!frame && (last < 1 || scrollY < travel)) frame = requestAnimationFrame(update)
     }
-    update()
+    function measure() {
+      const h = stage.offsetHeight,
+        w = stage.offsetWidth
+      travel = Math.max(1, el.offsetHeight - h)
+      if (portrait.matches) {
+        const small = travel / (quiet.matches ? 1 : 2.25)
+        const width = Math.min(0.7 * w, 0.305 * small)
+        startX = width / w
+        startY = (width * 2.16) / h
+        lift = small * 0.47 - h * 0.5
+      } else {
+        machine.style.transform = ''
+        screen.style.borderRadius = ''
+      }
+      cancelAnimationFrame(frame)
+      last = -1
+      update()
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    observer.observe(stage)
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
     return () => {
       cancelAnimationFrame(frame)
+      observer.disconnect()
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
     }
   }, [showDock])
   function release() {
@@ -161,7 +220,7 @@ export function Entrance({ showDock, openGrid }) {
           className="machine"
           ref={device}
           onPointerDown={(e) => {
-            if (scrollY > 1 || reduced()) return
+            if (scrollY > 1 || reduced() || e.pointerType === 'touch') return
             drag.current = { x: e.clientX, y: e.clientY }
             e.currentTarget.setPointerCapture(e.pointerId)
           }}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Anchor, Shell, Gem, Star, Fish, Sailboat, Lightbulb } from 'lucide-react'
+import { Anchor, Shell, Gem, Star, Fish, Sailboat, Lightbulb, Award, LockKeyhole } from 'lucide-react'
 import './sea.css'
+import { Effects, unlock, cue } from './gameAudio'
+import { setup, scenery, drawScene, step, input } from './seaEngine'
 
 export function Ship() {
   return (
@@ -18,41 +20,69 @@ export function Captain() {
   const actor = useRef()
   useEffect(() => {
     const el = actor.current
-    const watch = new IntersectionObserver(([entry]) => el.classList.toggle('reach', entry.isIntersecting))
-    watch.observe(el)
-    return () => watch.disconnect()
+    const observer = new IntersectionObserver(([entry]) => el.classList.toggle('reach', entry.isIntersecting))
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
   return (
-    <div className="deckhand" aria-hidden="true" ref={actor}>
-      <svg
-        viewBox="0 0 145 113"
-        stroke="#391f20"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="#ffb479"
-      >
-        <path d="M29 80Q59 66 82 73L98 108H11Z" fill="#176487" />
-        <path d="M14 104L33 80 54 109H20M78 78L70 108H99Z" fill="#fff0ba" />
-        <path d="M18 42Q-4 40 12 26Q17 8 36 15Q57 -6 74 13Q92 6 98 26Q109 41 91 60L31 78Z" fill="#89321b" />
-        <path d="M23 49C8 41 4 65 25 64Q38 93 68 84Q97 81 91 43L86 31 67 25 38 30Z" />
-        <path d="M16 41Q48 19 98 36L93 18Q53 5 13 26L4 19 1 33Z" fill="#177570" />
-        <path d="M26 28Q57 16 85 23" stroke="#71e5bb" fill="none" />
-        <path d="M36 52Q42 41 50 50M69 47Q76 38 82 47" fill="none" />
-        <path d="M36 61Q56 65 81 55Q75 79 60 78T36 61Z" fill="#fffbde" />
-        <path d="M47 70L74 66" strokeWidth="2" />
-        <path d="M20 90C2 82 0 98 5 106L25 109Q37 100 22 95L30 91Q29 83 20 90Z" />
-        <path d="M86 79Q99 74 105 88L104 101 82 95Z" fill="#176487" />
-      </svg>
+    <div
+      className="deckhand"
+      ref={actor}
+      role="img"
+      aria-label="Luffy gives a thumbs up, then reaches for a roast"
+    >
+      <img src="/worlds/captain.webp" alt="" loading="lazy" />
       <div className="arm">
-        <svg viewBox="0 0 70 90" fill="#ffb479" stroke="#391f20" strokeWidth="3" strokeLinejoin="round">
-          <g className="roast" transform="rotate(25 37 40)">
-            <path d="M30 80V11C20 8 25 -1 35 5C42 -2 52 5 40 12V79Q55 84 37 89Q21 89 30 80Z" fill="#fff7d9" />
-            <rect x="5" y="17" width="60" height="49" rx="20" fill="#b83e17" />
-            <path d="M17 34Q20 19 47 25" fill="none" stroke="#ffac47" strokeWidth="6" />
+        <svg className="sleeve" viewBox="0 0 100 60" preserveAspectRatio="none">
+          <path fill="#fcc294" d="M0 1L100 7V58L0 56Z" />
+          <path fill="#bd7953" d="M0 45Q30 52 100 47V58L0 56Z" />
+          <path stroke="#2b1816" strokeWidth="2" d="M0 1L100 7M0 56L100 58" />
+        </svg>
+        <svg
+          className="fist"
+          viewBox="0 0 198 250"
+          stroke="#2b1816"
+          fill="#fcc294"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <g className="roast" transform="rotate(14 96 186)">
+            <path
+              fill="#fff2cf"
+              d="M86 222L86 32C68 27 77 3 95 13C112 0 125 25 105 32V222C126 222 119 249 99 240C81 252 67 231 86 222Z"
+            />
+            <path fill="#dcb893" stroke="none" d="M97 31L103 28V223L111 225L97 231Z" />
+            <path
+              fill="#9d3116"
+              d="M54 42Q98 30 136 44C165 48 171 70 168 102Q167 142 128 143Q92 150 54 140Q23 132 24 90Q20 56 54 42Z"
+            />
+            <path fill="#e06420" stroke="none" d="M32 87Q23 47 84 43T158 72Q103 110 32 87Z" />
+            <path fill="#772412" d="M55 43C35 52 26 112 56 139M136 44Q167 90 128 143" strokeWidth="4" />
+            <path stroke="#ffc471" strokeWidth="6" fill="none" d="M64 55Q82 47 104 50M115 51L122 53" />
+            <path
+              stroke="#601808"
+              fill="none"
+              strokeWidth="4"
+              d="M64 94Q91 112 123 110M66 111Q85 125 119 126"
+            />
           </g>
-          <path d="M1 66Q13 62 17 48Q19 36 25 43Q30 47 25 56L42 55Q53 56 48 63L46 74Q45 85 31 84L1 80" />
-          <path d="M35 62L47 63M34 69L47 70M33 76L44 77" strokeWidth="2" />
+          <path d="M1 153Q23 155 38 140L58 126Q68 119 84 124L128 141Q142 149 135 163Q146 174 136 186Q141 201 129 208Q128 224 108 225L67 219Q53 218 41 211Q26 202 1 204" />
+          <path
+            stroke="none"
+            fill="#bd7953"
+            d="M0 193Q35 189 56 203Q68 209 105 213Q113 215 127 208Q125 226 106 223L67 217Q53 217 41 209Q28 201 0 203Z"
+          />
+          <path
+            fill="none"
+            d="M135 163L98 153M136 186L99 178M129 208L92 201M45 164Q72 141 83 149L107 160Q113 171 99 175L84 173Q83 187 75 191"
+          />
+          <path
+            stroke="#935337"
+            strokeWidth="1.5"
+            fill="none"
+            d="M92 168L96 161Q104 161 106 168M85 185L81 191M53 154L61 150"
+          />
         </svg>
       </div>
     </div>
@@ -101,16 +131,49 @@ function fresh() {
   } while (!hint(b).length)
   return b
 }
+// Pack each column from the bottom. Track how far each survivor falls.
+function refill(board, hits) {
+  const next = [],
+    drops = []
+  for (let col = 0; col < 6; col++) {
+    let dest = 30 + col
+    for (let j = dest; j >= 0; j -= 6) {
+      if (hits.includes(j)) continue
+      next[dest] = board[j]
+      drops[dest] = (dest - j) / 6
+      dest -= 6
+    }
+    const gap = (dest - col) / 6 + 1
+    for (; dest >= 0; dest -= 6) {
+      next[dest] = Math.floor(Math.random() * 6)
+      drops[dest] = gap
+    }
+  }
+  return { next, drops }
+}
+const collectionKey = 'voyage-medals-v1'
 export function Pearls({ items, select }) {
   const [board, set] = useState(fresh),
     [picked, pick] = useState(-1),
     [flash, light] = useState([]),
-    [won, prize] = useState(0),
+    [hits, breakTiles] = useState([]),
+    [drops, fall] = useState([]),
+    [busy, lock] = useState(false),
+    [won, prize] = useState(() => {
+      try {
+        return Math.min(items.length, Math.max(0, parseInt(localStorage.getItem(collectionKey)) || 0))
+      } catch {
+        return 0
+      }
+    }),
     [message, say] = useState('Swap neighbours to line up three.'),
-    timer = useRef()
+    timer = useRef(),
+    grid = useRef(),
+    tray = useRef()
   useEffect(() => () => clearTimeout(timer.current), [])
   function choose(i) {
-    if (timer.current) return
+    if (busy) return
+    unlock()
     light([])
     if (picked === i) {
       pick(-1)
@@ -121,37 +184,91 @@ export function Pearls({ items, select }) {
       return
     }
     pick(-1)
-    let next = swap(board, i, picked),
-      hits = matches(next)
-    if (!hits.length) {
-      say('Try another pair or tap Hint.')
+    const next = swap(board, i, picked)
+    if (!matches(next).length) {
+      say('No match. Try another pair.')
       return
     }
-    set(next.slice())
-    light(hits)
-    const award = won % items.length
-    select(award)
-    prize(won + 1)
-    say('Found ' + items[award].shortCode + ' · ' + (award + 1) + ' / ' + items.length)
-    timer.current = setTimeout(() => {
-      while (hits.length) {
-        for (let col = 0; col < 6; col++) {
-          const keep = next.filter((_, k) => k % 6 === col && !hits.includes(k))
-          for (let row = 5; row >= 0; row--) next[row * 6 + col] = keep.pop() ?? Math.floor(Math.random() * 6)
+    lock(true)
+    say('Swap neighbours to line up three.')
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    function resolve(b, depth) {
+      const broken = matches(b)
+      fall([])
+      if (!broken.length) {
+        if (!hint(b).length) {
+          set(fresh())
+          say('No moves left. Board shuffled.')
         }
-        hits = matches(next)
+        lock(false)
+        return
       }
-      set(hint(next).length ? next.slice() : fresh())
-      light([])
-      timer.current = null
-    }, 360)
+      set(b)
+      breakTiles(broken)
+      cue('pop')
+      if (depth === 0 && won < items.length) {
+        const from = grid.current.children[broken[Math.floor(broken.length / 2)]].getBoundingClientRect()
+        const slot = tray.current.children[won].firstElementChild,
+          to = slot.getBoundingClientRect()
+        if (!still)
+          slot.animate(
+            [
+              {
+                transform:
+                  'translate(' +
+                  (from.x - to.x + (from.width - to.width) / 2) +
+                  'px,' +
+                  (from.y - to.y + (from.height - to.height) / 2) +
+                  'px) scale(0)',
+                opacity: 0,
+              },
+              {
+                transform:
+                  'translate(' +
+                  (from.x - to.x) +
+                  'px,' +
+                  (from.y - to.y - 12) +
+                  'px) scale(1.7) rotate(-24deg)',
+                opacity: 1,
+                offset: 0.37,
+              },
+              { transform: 'translate(0,0) scale(.9) rotate(9deg)', offset: 0.9 },
+              { transform: 'none' },
+            ],
+            { duration: 690, easing: 'ease-in-out' },
+          )
+        select(won)
+        prize(won + 1)
+        try {
+          localStorage.setItem(collectionKey, String(won + 1))
+        } catch {}
+      }
+      timer.current = setTimeout(
+        () => {
+          const { next, drops } = refill(b, broken)
+          set(next)
+          breakTiles([])
+          fall(drops)
+          timer.current = setTimeout(
+            () => {
+              if (depth === 0 && won < items.length) cue('medal')
+              resolve(next, depth + 1)
+            },
+            still ? 35 : 345,
+          )
+        },
+        still ? 55 : 350,
+      )
+    }
+    resolve(next, 0)
   }
   return (
     <div className="sea-box pearls">
       <div className="sea-bar">
         <b>Pearl diver</b>
+        <Effects />
         <button
-          disabled={!!timer.current}
+          disabled={busy}
           onClick={() => {
             light(hint(board))
             pick(-1)
@@ -161,387 +278,181 @@ export function Pearls({ items, select }) {
           <Lightbulb size={16} /> Hint
         </button>
       </div>
-      <div className="pearl-grid">
+      <div className="pearl-grid" ref={grid}>
         {board.map((n, i) => {
           const Icon = jewels[n]
           return (
             <button
               key={i}
-              className={flash.includes(i) ? 'gleam' : ''}
+              className={
+                hits.includes(i) ? 'shatter' : drops[i] ? 'tumble' : flash.includes(i) ? 'gleam' : ''
+              }
               aria-label={['Shell', 'Anchor', 'Gem', 'Star', 'Fish', 'Ship'][n] + ' ' + (i + 1)}
               aria-pressed={picked === i}
+              aria-disabled={busy}
               onClick={() => choose(i)}
-              style={{ '--gem': shades[n] }}
+              style={{ '--gem': shades[n], '--fall': drops[i] || 0 }}
             >
               <Icon />
+              {hits.includes(i) && <i aria-hidden="true" />}
             </button>
           )
         })}
+      </div>
+      <div className="medal-tray" ref={tray} role="group" aria-label="Collected medals">
+        {items.map(({ shortCode }, i) => (
+          <button
+            key={shortCode}
+            disabled={i >= won}
+            aria-label={shortCode + (i >= won ? ' locked' : ' medal')}
+            onClick={() => select(i)}
+          >
+            <span>{i < won ? <Award /> : <LockKeyhole />}</span>
+            {shortCode}
+          </button>
+        ))}
       </div>
       <div role="status">{message}</div>
     </div>
   )
 }
-
-// A small fixed-coordinate sea stage. Only score and play state enter React.
-function harbour() {
-  const layer = document.createElement('canvas')
-  layer.width = 600
-  layer.height = 480
-  const c = layer.getContext('2d'),
-    sky = c.createLinearGradient(0, 0, 0, 480)
-  ;['#257cc8', '#8aeaff', '#fff6ba', '#17a9c3', '#035581'].forEach((hex, i) =>
-    sky.addColorStop([0, 0.23, 0.385, 0.39, 1][i], hex),
-  )
-  c.fillStyle = sky
-  c.fillRect(0, 0, 600, 480)
-  c.fillStyle = '#fff9cd'
-  c.beginPath()
-  c.arc(433, 110, 55, 0, 7)
-  c.fill()
-  for (let i = 0; i < 23; i++) {
-    c.fillStyle = '#fffdecaa'
-    c.beginPath()
-    c.ellipse((i * 129) % 650, 51 + (i % 4) * 23, 37 + 16 * (i % 5), 7 + (i % 7), 0, 0, 7)
-    c.fill()
-  }
-  for (let i = 0; i < 13; i++) {
-    const x = ((i * 184) % 697) - 48
-    c.fillStyle = i % 2 ? '#326b7b' : '#48938e'
-    c.beginPath()
-    c.moveTo(x - 88, 188)
-    c.quadraticCurveTo(x, 104 - (i % 4) * 18, x + 85, 188)
-    c.fill()
-  }
-  for (let i = 0; i < 150; i++) {
-    c.fillStyle = '#a8fff555'
-    c.fillRect((i * 141) % 600, 191 + ((i * 51) % 287), 5 + (i % 34), 2)
-  }
-  return layer
-}
-function disc(c, x, y, r, color) {
-  c.beginPath()
-  c.arc(x, y, r, 0, 7)
-  c.fillStyle = color
-  c.fill()
-}
-function boat(c) {
-  c.lineWidth = 3
-  c.strokeStyle = '#3c1c20'
-  function path(d, color) {
-    const p = new Path2D(d)
-    c.fillStyle = color
-    c.fill(p)
-    c.stroke(p)
-  }
-  path('M0 13V-70L29 -65 13 -60 0 -59', '#c9331a')
-  path('M-6 -52Q-35 -40 -31 -13L-5 -16Z M5 -52L30 -17 6 -15Z', '#fffadc')
-  path('M-52 -10Q0 -2 55 -12L32 16H-32Z', '#9a4c23')
-  path('M-42 -3H45L40 3H-37Z', '#f9b942')
-  for (let i = -2; i <= 2; i++) disc(c, i * 12, 9, 3, '#371913')
-  path('M-59 16Q-34 9 -20 17Q-4 9 13 17Q28 8 59 16Q20 24 -59 16', '#aeffff')
-}
-function fruit(c, f) {
-  const [shadow, mid, light] = [
-    ['#561531', '#f32c54', '#ff9287'],
-    ['#a1390b', '#ff9a00', '#ffeb7b'],
-    ['#064738', '#52b641', '#e7fa71'],
-  ][f.type]
-  const grad = c.createRadialGradient(-12, -13, 1, 0, 0, 35)
-  grad.addColorStop(0, light)
-  grad.addColorStop(0.48, mid)
-  grad.addColorStop(1, shadow)
-  disc(c, 0, 0, 35, grad)
-  c.strokeStyle = '#421e20'
-  c.lineWidth = 3
-  c.stroke()
-  if (f.type === 2) {
-    c.strokeStyle = '#176336'
-    c.lineWidth = 4
-    for (let i = -1; i <= 1; i++) {
-      c.beginPath()
-      c.moveTo(i * 12, -30)
-      c.quadraticCurveTo(i * 36, 0, i * 12, 30)
-      c.stroke()
-    }
-  }
-  c.beginPath()
-  c.ellipse(-14, -17, 9, 4, -0.6, 0, 7)
-  c.fillStyle = '#fff9'
-  c.fill()
-  c.beginPath()
-  c.ellipse(7, -37, 15, 6, -0.55, 0, 7)
-  c.fillStyle = '#218e42'
-  c.fill()
-  c.lineWidth = 2
-  c.strokeStyle = '#164330'
-  c.stroke()
-}
-function setup(siege) {
-  return {
-    siege,
-    time: 0,
-    score: 0,
-    spawn: 0,
-    trail: [],
-    shots: [],
-    bits: [],
-    targets: [],
-    sky: harbour(),
-    cool: 0,
-    combo: 0,
-    last: -1,
-  }
-}
-function hit(g, f) {
-  f.dead = true
-  g.combo = g.time - g.last < 0.6 ? g.combo + 1 : 1
-  g.last = g.time
-  g.score += g.combo * 10
-  for (let i = 0; i < 22; i++)
-    g.bits.push({
-      x: f.x,
-      y: f.y,
-      vx: Math.random() * 420 - 210,
-      vy: -Math.random() * 330,
-      life: 0.35 + Math.random() * 0.4,
-      color: g.siege ? ['#ffdb52', '#fffad7', '#fc5727'][i % 3] : ['#ff3d50', '#ffcc19', '#aacc37'][f.type],
-    })
-  if (!g.siege)
-    for (const sign of [-1, 1]) g.bits.push({ ...f, part: sign, vx: sign * 135, vy: -120, life: 0.85 })
-}
-function cut(g, x, y) {
-  const a = g.trail.at(-1) || { x, y },
-    dx = x - a.x,
-    dy = y - a.y
-  g.trail.push({ x, y, t: g.time })
-  for (const f of g.targets) {
-    const t = Math.min(1, Math.max(0, ((f.x - a.x) * dx + (f.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
-    if (!f.dead && Math.hypot(a.x + dx * t - f.x, a.y + dy * t - f.y) < 38) hit(g, f)
-  }
-}
-function paintSea(c, g, dt) {
-  const { siege } = g
-  g.time += dt
-  g.cool -= dt
-  g.spawn -= dt
-  c.drawImage(g.sky, 0, 0)
-  if (g.spawn <= 0) {
-    const sign = Math.random() < 0.5 ? 1 : -1
-    g.targets.push(
-      siege
-        ? { x: sign > 0 ? -35 : 635, y: 208 + Math.random() * 126, vx: sign * (65 + g.time * 3), vy: 0 }
-        : {
-            x: 300 - sign * (60 + Math.random() * 148),
-            y: 512,
-            vx: sign * (60 + Math.random() * 145),
-            vy: -635 - Math.random() * 151,
-            type: Math.floor(Math.random() * 3),
-          },
-    )
-    g.spawn = siege ? 1.65 - g.time * 0.031 : 0.67 - g.time * 0.014
-  }
-  for (let k = 0; k < 5; k++) {
-    c.beginPath()
-    for (let x = -10; x <= 620; x += 5) c.lineTo(x, 215 + 61 * k + Math.sin(x * 0.038 + k + g.time * 2) * 4)
-    c.strokeStyle = '#9cefff99'
-    c.lineWidth = 2
-    c.stroke()
-  }
-  for (const f of g.targets) {
-    f.x += f.vx * dt
-    f.y += f.vy * dt
-    if (!siege) f.vy += 740 * dt
-    c.save()
-    c.translate(f.x, f.y)
-    c.rotate(siege ? 0.09 * Math.sin(g.time * 4 + f.x * 0.01) : f.x * 0.016)
-    if (siege) boat(c)
-    else fruit(c, f)
-    c.restore()
-  }
-  if (siege) {
-    c.lineWidth = 15
-    c.lineCap = 'round'
-    c.strokeStyle = '#432422'
-    const stretch = Math.max(0, g.cool * 80)
-    for (const s of [-1, 1]) {
-      c.beginPath()
-      c.moveTo(300, 489)
-      c.lineTo(300, 449)
-      c.lineTo(300 + 39 * s, 402)
-      c.strokeStyle = '#432422'
-      c.lineWidth = 17
-      c.stroke()
-      c.strokeStyle = '#ca792e'
-      c.lineWidth = 9
-      c.stroke()
-      c.beginPath()
-      c.moveTo(300 + 39 * s, 402)
-      c.lineTo(300, 411 + stretch)
-      c.lineWidth = 5
-      c.strokeStyle = '#49241c'
-      c.stroke()
-    }
-    disc(c, 300, 411 + stretch, 15, '#202e3f')
-    for (const ball of g.shots) {
-      ball.t += dt / 0.32
-      const x = 300 + (ball.x - 300) * ball.t,
-        y = 411 + (ball.y - 411) * ball.t - Math.sin(ball.t * Math.PI) * 113
-      disc(c, x, y, 14 - 5 * ball.t, '#182032')
-      disc(c, x - 3, y - 3, 4, '#d3e5ef')
-      if (ball.t >= 1) {
-        const f = g.targets.find((o) => !o.dead && Math.hypot(o.x - ball.x, o.y - 18 - ball.y) < 55)
-        if (f) hit(g, f)
-        else
-          for (let j = 0; j < 9; j++)
-            g.bits.push({
-              ...ball,
-              vx: Math.random() * 120 - 60,
-              vy: -Math.random() * 150,
-              life: 0.37,
-              color: '#fff',
-            })
-      }
-    }
-    g.shots = g.shots.filter((o) => o.t < 1)
-  } else {
-    g.trail = g.trail.filter((o) => g.time - o.t < 0.13)
-    for (const [j, p] of g.trail.entries())
-      if (j) {
-        c.beginPath()
-        c.moveTo(g.trail[j - 1].x, g.trail[j - 1].y)
-        c.lineTo(p.x, p.y)
-        c.strokeStyle = 'white'
-        c.lineWidth = (11 * j) / g.trail.length
-        c.stroke()
-      }
-  }
-  g.targets = g.targets.filter((f) => !f.dead && f.y < 530 && f.x > -65 && f.x < 665)
-  for (const b of g.bits) {
-    b.x += dt * b.vx
-    b.y += dt * b.vy
-    b.life -= dt
-    b.vy += dt * 740
-    c.save()
-    c.translate(b.x, b.y)
-    if (b.part) {
-      c.rotate(b.part * (1 - b.life) * 4)
-      c.beginPath()
-      c.rect(b.part < 0 ? -43 : 0, -49, 43, 96)
-      c.clip()
-      fruit(c, b)
-      c.fillStyle = '#fff5ae'
-      c.fillRect(-4, -33, 8, 66)
-    } else disc(c, 0, 0, Math.max(0.1, b.life * 10), b.color)
-    c.restore()
-  }
-  g.bits = g.bits.filter((b) => b.life > 0)
-  c.font = 'bold 23px monospace'
-  c.fillStyle = '#112d47'
-  c.fillRect(0, 0, 600, 43)
-  c.fillStyle = '#ffedaf'
-  c.fillText('SCORE ' + String(g.score).padStart(4, '0'), 16, 29)
-  c.fillText(Math.max(0, Math.ceil(25 - g.time)) + ' s', 515, 29)
-  if (g.combo > 1 && g.time - g.last < 0.65) c.fillText('COMBO ×' + g.combo, 239, 29)
-}
-
 export function SeaGame({ siege }) {
   const ref = useRef(),
     game = useRef(),
-    [state, set] = useState('Play'),
+    art = useRef()
+  const [state, set] = useState('Play'),
     running = state === 'Pause'
+  const [ready, loaded] = useState(false)
+  const [failed, fail] = useState(false)
   useEffect(() => {
-    const c = ref.current.getContext('2d')
-    const g = (game.current ??= setup(siege))
-    if (!running) {
-      if (state === 'Play') {
-        g.targets = siege
-          ? [
-              { x: 180, y: 285 },
-              { x: 396, y: 234 },
-            ].map((f) => ({ ...f, vx: 0, vy: 0 }))
-          : [0, 1, 2].map((type) => ({ type, x: 148 + type * 149, y: type === 1 ? 138 : 235, vx: 0, vy: 0 }))
-        g.spawn = 1
-        paintSea(c, g, 0)
-      }
-      return
+    let alive = true
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || failed) return
+        watch.disconnect()
+        Promise.all(
+          ['coasts', 'loot', 'fighters'].map(async (name) => {
+            const im = new Image()
+            im.src = '/worlds/' + name + '.webp'
+            await im.decode()
+            return im
+          }),
+        )
+          .then(([image, loot, fighters]) => {
+            if (!alive) return
+            art.current = { back: scenery(image, siege), loot, fighters }
+            loaded(true)
+          })
+          .catch(() => {
+            if (alive) fail(true)
+          })
+      },
+      { rootMargin: '600px' },
+    )
+    watch.observe(ref.current)
+    return () => {
+      alive = false
+      watch.disconnect()
     }
+  }, [siege, failed])
+  useEffect(() => {
+    if (!ready) return
+    const el = ref.current,
+      c = el.getContext('2d')
+    c.setTransform(1.5, 0, 0, 1.5, 0, 0)
+    const g = (game.current ??= setup(siege, true))
+    drawScene(c, g, art.current)
+    if (!running) return
     let frame,
       last = performance.now()
+    const pause = () => {
+      if (!g.done) set('Resume')
+    }
     function tick(t) {
-      if (ref.current.closest('[inert]') || document.querySelector('dialog[open]')) {
-        set('Resume')
-        return
-      }
-      paintSea(c, g, Math.max(0, Math.min(0.04, (t - last) * 0.001)))
+      if (document.hidden || el.closest('[inert]') || document.querySelector('dialog[open]')) return pause()
+      step(g, Math.max(0, Math.min(0.045, (t - last) / 1000)))
+      drawScene(c, g, art.current)
       last = t
-      if (g.time >= 25) set('Replay')
+      if (g.done) set('Replay')
       else frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
-    const pause = () => set('Resume')
     const watch = new IntersectionObserver(
       ([entry]) => {
         if (entry.intersectionRatio < 0.4) pause()
       },
       { threshold: 0.4 },
     )
-    watch.observe(ref.current)
+    watch.observe(el)
     window.addEventListener('blur', pause)
+    document.addEventListener('visibilitychange', pause)
     return () => {
       cancelAnimationFrame(frame)
       watch.disconnect()
       window.removeEventListener('blur', pause)
+      document.removeEventListener('visibilitychange', pause)
+      g.aim = null
+      g.anchor = null
+      g.trail = []
     }
-  }, [state, siege])
-  function act(e) {
-    if (!running) return
-    const g = game.current,
-      r = ref.current.getBoundingClientRect(),
-      x = ((e.clientX - r.left) * 600) / r.width,
-      y = ((e.clientY - r.top) * 480) / r.height
-    if (!siege) cut(g, x, y)
-    else if (g.cool <= 0) {
-      g.shots.push({ x, y, t: 0 })
-      g.cool = 0.22
-    }
+  }, [state, siege, ready])
+  function act(e, action) {
+    if (!ready || !running || !e.isPrimary || game.current.done) return
+    const el = ref.current,
+      r = el.getBoundingClientRect()
+    if (action === 'down') el.setPointerCapture(e.pointerId)
+    else if (!el.hasPointerCapture(e.pointerId)) return
+    input(
+      game.current,
+      ((e.clientX - r.left) * 600) / r.width,
+      ((e.clientY - r.top) * 480) / r.height,
+      action,
+    )
   }
   return (
     <div className="sea-box">
       <div className="sea-bar">
         <b>{siege ? 'Fleet breaker' : 'Orchard rush'}</b>
+        <Effects />
         <button
           onClick={() => {
+            if (failed) {
+              fail(false)
+              return
+            }
+            unlock()
             if (!running) ref.current.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' })
             if (state === 'Play' || state === 'Replay') game.current = setup(siege)
             set(running ? 'Resume' : 'Pause')
           }}
         >
-          {state}
+          {failed ? 'Retry' : state}
         </button>
       </div>
       <canvas
-        width="600"
-        height="480"
         ref={ref}
-        aria-label={siege ? 'Aim the slingshot' : 'Slice fruit'}
+        width="900"
+        height="720"
+        aria-label={siege ? 'Aim Usopp’s slingshot' : 'Slice fruit with Zoro'}
         style={{ touchAction: running ? 'none' : 'pan-y' }}
-        onPointerDown={(e) => {
-          if (!running) return
-          e.currentTarget.setPointerCapture(e.pointerId)
-          game.current.trail = []
-          act(e)
-        }}
-        onPointerMove={(e) => {
-          if (!siege && e.currentTarget.hasPointerCapture(e.pointerId)) act(e)
+        onPointerDown={(e) => act(e, 'down')}
+        onPointerMove={(e) => act(e, 'move')}
+        onPointerUp={(e) => act(e, 'up')}
+        onPointerCancel={() => {
+          if (game.current) game.current.aim = null
         }}
       />
       <div role="status">
-        {state === 'Replay'
-          ? 'Time’s up · ' + game.current.score + ' points'
-          : siege
-            ? 'Tap ahead of a ship to fire.'
-            : 'Swipe through fruit to chain cuts.'}
+        {failed
+          ? 'Art could not load. Tap Retry.'
+          : state === 'Replay'
+            ? (game.current.won ? 'Victory! ' : 'Try again. ') +
+              game.current.score +
+              ' / ' +
+              game.current.goal
+            : siege
+              ? 'Aim ahead. Hit red sails twice. Spare green boats.'
+              : 'Swipe to slice. Avoid bombs. Three misses end the run.'}
       </div>
     </div>
   )

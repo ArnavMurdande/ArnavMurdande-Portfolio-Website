@@ -363,11 +363,6 @@
   pointer-events: none;
   mask-image: radial-gradient(ellipse 30% 20% at 18% 55%, #0001, #0005 60%, black 100%);
 }
-@media (max-aspect-ratio: 1/1) {
-  .theme-lily:has(.entrance:not(.past-hero)) .dock-wrap {
-    top: max(38px, env(safe-area-inset-top));
-  }
-}
 .theme-lily .cover-lily:before {
   inset: -42%;
   background-image:
@@ -452,19 +447,6 @@
   .machine.machine.rendered .cover {
     border-radius: calc(13% * var(--gap)) / calc(6% * var(--gap));
   }
-  .machine .cover:after {
-    content: '';
-    position: absolute;
-    opacity: calc(1 - var(--fade, 0));
-    pointer-events: none;
-    z-index: 2;
-    top: calc(1.8% * var(--gap) + 5px * var(--zoom));
-    width: 27%;
-    left: 36.5%;
-    height: min(4.3%, 26px);
-    border-radius: 80px;
-    background: radial-gradient(circle at 85% 50%, #313f5d 0 3%, #121526 4%, #050608 8%);
-  }
   .cover-lily .typeset h1 {
     font-size: 18cqw;
   }
@@ -483,5 +465,47 @@
 @media (max-height: 510px) and (orientation: landscape) {
   .machine {
     --w: min(64vw, 68svh);
+  }
+}
+/* Keep the stage dimensions stable while mobile browser chrome slides away. */
+@media (max-aspect-ratio: 1/1) {
+  .theme-lily .entrance {
+    --travel: 100svh;
+    top: calc(-1 * var(--travel));
+    height: calc(100lvh + var(--travel));
+  }
+  .theme-lily .studio-stage {
+    height: 100lvh;
+  }
+  .theme-lily .machine {
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transition: none;
+    will-change: transform;
+  }
+  .theme-lily .studio-stage .local-time {
+    bottom: calc(100lvh - 100svh + var(--edge));
+  }
+  .theme-lily .scroll-enter {
+    bottom: calc(100lvh - 95.5svh);
+  }
+  .theme-lily .cover-lily:before {
+    inset: -24%;
+    filter: none;
+  }
+  .theme-lily .studio-stage:before {
+    filter: none;
+  }
+  .theme-lily .cover-lily .down-hint {
+    bottom: max(4%, env(safe-area-inset-bottom));
+  }
+}
+@media (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  .theme-lily .entrance {
+    --travel: 225svh;
+  }
+  .theme-lily main > :is(.entrance, .cover-lily) {
+    margin-bottom: 95svh;
   }
 }

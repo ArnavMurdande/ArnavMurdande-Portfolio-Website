@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { setup, input, step } from '../src/seaEngine'
 import { advance, finish } from '../src/racePhysics'
 
 test('the same drawing survives Finish, Enlarge, changing rooms and reload', async ({ page }) => {
@@ -57,7 +58,13 @@ test('ship, spin, badge row and actual tile swaps', async ({ page }) => {
     await b.click()
     await expect(chips.nth(i)).toHaveAttribute('aria-pressed', 'true')
     await expect(pair).toHaveCount(0)
+    await expect(page.locator('.medal-tray button:enabled')).toHaveCount(i + 1)
   }
+  await page.reload()
+  const medals = page.locator('.medal-tray button:enabled')
+  await expect(medals).toHaveCount(6)
+  await medals.nth(2).click()
+  await expect(chips.nth(2)).toHaveAttribute('aria-pressed', 'true')
 })
 test('race simulation supports passing, braking and the finish', () => {
   const g = {
@@ -123,8 +130,15 @@ test('phone games centre on launch and pause away from the viewport', async ({ b
   }
   await page.goto('/#race')
   await page.locator('.pg-readout button').first().tap()
+  const steer = page.getByLabel('Steer left')
+  await expect(steer).toBeVisible()
+  await steer.tap()
   await page.getByLabel('Expand race').tap()
+  await expect(steer).toBeInViewport()
+  await page.getByLabel('Exit large race').tap()
   await page.setViewportSize({ width: 844, height: 390 })
+  await page.getByLabel('Expand race').tap()
+  await expect(steer).toBeInViewport()
   await expect(page.locator('.race-wide canvas')).toBeInViewport({ ratio: 0.98 })
   await page.getByLabel('Exit large race').tap()
   await context.close()
@@ -139,6 +153,71 @@ test('painting motion appears after settling and respects reduced motion', async
     'WebGL unavailable',
   )
   await expect(layer).toHaveCSS('opacity', '0.94', { timeout: 8000 })
+  await page.evaluate(() => scrollBy(0, 120))
+  await page.waitForTimeout(260)
+  expect(await layer.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.93)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(layer).toHaveCSS('opacity', '0')
+})
+
+test('Orchard requires swipe paths, detects fast cuts and removes a heart on mines', () => {
+  const g = setup(false, true)
+  input(g, 155, 167, 'down')
+  input(g, 155, 167, 'up')
+  expect(g.score).toBe(0)
+  input(g, 60, 167, 'down')
+  input(g, 248, 167, 'up')
+  expect(g.score).toBe(1)
+  expect(g.fx.filter((p) => p.dir)).toHaveLength(2)
+  input(g, 410, 352, 'down')
+  input(g, 596, 352, 'up')
+  expect(g.lives).toBe(2)
+})
+test('Fleet shots travel, respect reload, break armour and penalize rescue boat hits', () => {
+  const g = setup(true, true)
+  g.spawn = 12
+  for (const t of g.targets) t.base = t.y
+  const fire = (x) => input(g, x, 180, 'up')
+  const advanceTime = () => {
+    for (let i = 0; i < 25; i++) step(g, 1 / 60)
+  }
+  fire(297)
+  fire(297)
+  expect(g.shots).toHaveLength(1)
+  expect(g.targets[1].hp).toBe(2)
+  advanceTime()
+  expect(g.targets[1].hp).toBe(1)
+  fire(297)
+  advanceTime()
+  expect(g.score).toBe(1)
+  input(g, 464, 237, 'up')
+  advanceTime()
+  expect(g.lives).toBe(2)
+})
+test('fullscreen engine produces audio and mutes independently', async ({ page }) => {
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (target, ...args) {
+      if (target === this.context.destination && this instanceof GainNode) {
+        window.signal = this.context.createAnalyser()
+        connect.call(this, window.signal)
+      }
+      return connect.call(this, target, ...args)
+    }
+  })
+  await page.goto('/#race')
+  await page.getByLabel('Expand race').click()
+  await page.locator('.pg-readout button').first().click()
+  const volume = () =>
+    page.evaluate(() => {
+      if (!window.signal) return -1
+      const data = new Float32Array(window.signal.fftSize)
+      window.signal.getFloatTimeDomainData(data)
+      return Math.max(...data)
+    })
+  await expect.poll(volume).toBeGreaterThan(0.001)
+  await page.getByLabel('Mute game sounds').click()
+  await expect.poll(volume).toBe(0)
+  await page.getByLabel('Enable game sounds').click()
+  await expect.poll(volume).toBeGreaterThan(0.001)
 })

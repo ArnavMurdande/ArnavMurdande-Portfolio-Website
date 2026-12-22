@@ -221,8 +221,11 @@ export default function Gallery({ current, direct, close, select, revision, atEn
   const [active, set] = useState(false)
   useLayoutEffect(() => {
     const el = area.current
+    let previous
     const update = () => {
       const { top, height } = el.getBoundingClientRect()
+      if (top > innerHeight * 0.25 && previous === 0) return
+      previous = top > innerHeight * 0.25 ? 0 : 1
       const p = clamp(-top / Math.max(1, height - el.firstChild.offsetHeight))
       el.style.setProperty('--out', reduced() ? Number(p > 0.5) : p * p * (3 - 2 * p))
       setNear(top < innerHeight * 0.25)

@@ -82,10 +82,16 @@ function gradient(c, h, ...colors) {
   colors.forEach((v, i) => grad.addColorStop(i / (colors.length - 1), v))
   return grad
 }
-function label(c, text, x, y, size, color = '#fff', align = 'center') {
+function label(c, text, x, y, size, color = '#fff', align = 'center', outline = false) {
   c.font = 'italic 900 ' + size + 'px Arial, sans-serif'
   c.fillStyle = color
   c.textAlign = align
+  if (outline) {
+    c.strokeStyle = '#10142b'
+    c.lineWidth = 6
+    c.lineJoin = 'round'
+    c.strokeText(text, x, y)
+  }
   c.fillText(text, x, y)
 }
 
@@ -420,7 +426,7 @@ function instruments(c, g) {
     65,
     21,
   )
-  if (g.stun || g.flash || g.boost || g.draft || g.brake || Math.abs(g.x) > 4.93)
+  if (g.stun || g.flash || g.boost || g.draft || g.brake || Math.abs(g.x) > 4.93) {
     label(
       c,
       g.stun
@@ -438,7 +444,10 @@ function instruments(c, g) {
       110,
       30,
       g.stun ? '#ffcd79' : '#fff',
+      'center',
+      true,
     )
+  }
 }
 export function raceFrame(c, g, dt, collect) {
   for (let remain = dt; remain > 0; remain -= 1 / 120) advance(g, Math.min(1 / 120, remain), collect)

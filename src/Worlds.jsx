@@ -296,6 +296,13 @@ function Voyage({ n, heading, artwork, copy, turn, nav }) {
           {n === 1 && <Captain />}
           {n === 2 && <span aria-label="Franky" role="img" className="crew-sticker engineer" />}
           {n === 6 && <span aria-label="Sanji" role="img" className="crew-sticker cook" />}
+          {(n === 3 || n === 4) && (
+            <span
+              role="img"
+              aria-label={n === 3 ? 'Zoro' : 'Usopp'}
+              className={'crew-sticker profiles ' + (n === 4 ? 'lookout' : 'swordsman')}
+            />
+          )}
           <CrewNote n={n} />
           {n !== 0 && !map && (
             <Selectors {...nav} variant="coins">
