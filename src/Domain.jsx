@@ -99,10 +99,9 @@ function Score({ offset, blocked }) {
   function toggle() {
     const audio = player.current
     if (blocked || document.hidden || !audio.paused) return silence()
-    if (!audio.src) {
-      audio.src = '/domain/score.m4a'
-      audio.currentTime = offset
-    }
+    if (!audio.src) audio.src = '/domain/score.m4a'
+    // WebKit can discard an early seek if the user pauses during the first request.
+    if (audio.readyState && audio.currentTime < offset) audio.currentTime = offset
     audio.muted = false
     set(true)
     audio.play().catch(() => {
@@ -115,6 +114,9 @@ function Score({ offset, blocked }) {
         ref={player}
         preload="none"
         muted={!playing}
+        onLoadedMetadata={({ currentTarget }) => {
+          if (offset && currentTarget.currentTime < offset) currentTarget.currentTime = offset
+        }}
         onPause={(event) => {
           if (event.currentTarget.paused) silence()
         }}
