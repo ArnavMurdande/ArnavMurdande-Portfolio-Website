@@ -1,6 +1,6 @@
 <div align="center">
 
-# Arnav Murdande · Portfolio (v11)
+# Arnav Murdande · Portfolio
 
 **Interactive 3D & Multi-Theme Portfolio — Data Engineering, Applied AI & Full-Stack Systems**
 
