@@ -10,14 +10,15 @@ export default function DomainIntro({ frame, finish }) {
   const [muted, mute] = useState(false)
   const [waiting, wait] = useState(false)
   const closed = useRef(false)
-  function finishIntro() {
+  function finishIntro(event) {
     if (closed.current) return
     closed.current = true
     const el = film.current
+    const continueMusic = event?.type === 'ended' && !el.muted && !document.hidden
     el.muted = true
     el.pause()
     // The zoom is silent. Both film encodes then play 12.1 s of the trimmed track.
-    finish(Math.max(0, Math.min(12.1, el.currentTime - 1.333)))
+    finish(Math.max(0, Math.min(12.1, el.currentTime - 1.333)), continueMusic)
   }
   function play() {
     const video = film.current

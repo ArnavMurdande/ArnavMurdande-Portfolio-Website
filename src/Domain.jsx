@@ -67,7 +67,9 @@ function Portrait({ id, index }) {
   )
 }
 
-function Score({ offset, blocked }) {
+function Score({ score, screening, blocked }) {
+  const offset = score?.seconds ?? 0
+  const handled = useRef(null)
   const player = useRef()
   const [playing, set] = useState(false)
   function silence() {
@@ -96,6 +98,20 @@ function Score({ offset, blocked }) {
   useLayoutEffect(() => {
     if (blocked) silence()
   }, [blocked])
+  // Buffer the continuation during the film. A completed intro can start it
+  // only once, even if the gallery is later opened and closed.
+  useLayoutEffect(() => {
+    const audio = player.current
+    if (screening) {
+      audio.preload = 'auto'
+      audio.src = '/domain/score.m4a'
+      return
+    }
+    if (!score || handled.current === score) return
+    handled.current = score
+    if (audio.readyState) audio.currentTime = score.seconds
+    if (score.continueMusic && !blocked && !document.hidden) toggle()
+  }, [screening, score])
   function toggle() {
     const audio = player.current
     if (blocked || document.hidden || !audio.paused) return silence()
@@ -115,7 +131,8 @@ function Score({ offset, blocked }) {
         preload="none"
         muted={!playing}
         onLoadedMetadata={({ currentTarget }) => {
-          if (offset && currentTarget.currentTime < offset) currentTarget.currentTime = offset
+          const start = screening ? 12.1 : offset
+          if (start) currentTarget.currentTime = start
         }}
         onPause={(event) => {
           if (event.currentTarget.paused) silence()
@@ -256,7 +273,7 @@ function Chapter({ chapter, n, Record }) {
   )
 }
 
-export default function Domain({ chapters, Record, ending, setEnding, blocked, scoreOffset }) {
+export default function Domain({ chapters, Record, ending, setEnding, blocked, score, screening }) {
   const root = useRef(),
     rail = useRef()
   const live = ending === 'ready'
@@ -315,7 +332,7 @@ export default function Domain({ chapters, Record, ending, setEnding, blocked, s
       )}
       {live && (
         <div hidden={blocked}>
-          <Score offset={scoreOffset} blocked={blocked} />
+          <Score score={score} screening={screening} blocked={blocked} />
         </div>
       )}
       {ending === 'burn' && <Fire onWhite={() => setEnding('reveal')} />}

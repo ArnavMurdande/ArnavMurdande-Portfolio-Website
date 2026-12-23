@@ -1,9 +1,40 @@
 import { test, expect } from '@playwright/test'
 
-test('Jujutsu postcard plays through black, then leaves the shrine silent', async ({ page }) => {
+test('unmuted intro continues the score until the lower-left control pauses it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#lily')
+  await page.getByLabel('Themes', { exact: true }).click()
+  await page
+    .locator('.postcard[aria-label="Jujutsu"]')
+    .first()
+    .evaluate((el) => el.click())
+  const film = page.locator('.jj-film video')
+  await expect.poll(() => film.evaluate((el) => el.currentTime)).toBeGreaterThan(1.4)
+  await film.evaluate((el) => {
+    el.currentTime = el.duration - 0.4
+  })
+  await expect(film).toHaveCount(0)
+  const audio = page.locator('main audio')
+  await expect(audio).toHaveJSProperty('muted', false)
+  await expect.poll(() => audio.evaluate((el) => el.currentTime)).toBeGreaterThan(12.25)
+  await page.getByLabel('Mute shrine music', { exact: true }).click()
+  await expect(audio).toHaveJSProperty('paused', true)
+  await expect(audio).toHaveJSProperty('muted', true)
+  const at = await audio.evaluate((el) => el.currentTime)
+  await page.waitForTimeout(250)
+  expect(await audio.evaluate((el) => el.currentTime)).toBeCloseTo(at, 2)
+  await page.getByLabel('Unmute shrine music').click()
+  await expect.poll(() => audio.evaluate((el) => el.currentTime)).toBeGreaterThan(at + 0.1)
+})
+
+test('muting the intro keeps the shrine silent until manually resumed', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/#lily')
   await page.locator('#skills').waitFor()
+  await page.route('**/domain/score.m4a', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2700))
+    await route.continue()
+  })
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
   const card = page.locator('.postcard[aria-label="Jujutsu"]').first()
   await expect(card.locator('img')).toHaveAttribute('src', '/domain/shibuya.webp')
@@ -20,10 +51,6 @@ test('Jujutsu postcard plays through black, then leaves the shrine silent', asyn
   await expect(page.locator('.jj-domain')).toBeVisible()
   const audio = page.locator('.theme-sorcery main audio')
   expect(await audio.evaluate((el) => el.paused)).toBe(true)
-  await page.route('**/domain/score.m4a', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 450))
-    await route.continue()
-  })
   const unmute = page.getByLabel('Unmute shrine music')
   await unmute.click()
   await page.getByLabel('Mute shrine music', { exact: true }).click()

@@ -29,13 +29,13 @@ function App() {
             document.querySelector('.studio-stage').offsetHeight,
         )
       : moveTo(0)
-  const scoreOffset = useRef(0)
+  const score = useRef(null)
   const [film, setFilm] = useState(null)
   const [ending, setEnding] = useState('ready')
   const shrine = theme === 'sorcery'
   const locked = Boolean(film) || ending === 'burn' || ending === 'reveal'
   function select(id, frame = null) {
-    scoreOffset.current = 0
+    score.current = null
     setFilm(id === 'sorcery' ? frame : null)
     setEnding('ready')
     setAtEnd(false)
@@ -64,8 +64,8 @@ function App() {
         <DomainIntro
           key={'film-' + revision}
           frame={film}
-          finish={(seconds) => {
-            scoreOffset.current = seconds
+          finish={(seconds, continueMusic) => {
+            score.current = { seconds, continueMusic }
             setFilm(null)
           }}
         />
@@ -82,7 +82,8 @@ function App() {
         <Suspense fallback={<div className="loading">Opening {themes[theme]}…</div>}>
           <Content
             theme={theme}
-            scoreOffset={scoreOffset.current}
+            score={score.current}
+            screening={Boolean(film)}
             ending={ending}
             setEnding={setEnding}
             blocked={grid || Boolean(film) || atEnd}
