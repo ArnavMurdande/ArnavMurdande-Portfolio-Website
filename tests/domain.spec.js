@@ -93,3 +93,77 @@ test('fire gates contact, leaves blank history and allows a fresh postcard repla
   await expect(page.locator('.am-studio')).toBeVisible()
   await expect(page.locator('.jj-domain,.jj-rail,.jj-audio,.jj-streaks')).toHaveCount(0)
 })
+
+test('touch skip, pause and theme changes cannot restart the shrine score', async ({ browser }) => {
+  const p = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'no-preference',
+  })
+  try {
+    await p.goto('/#lily')
+    await p.getByLabel('Themes', { exact: true }).tap()
+    await p
+      .locator('.postcard[aria-label="Jujutsu"]')
+      .first()
+      .evaluate((el) => el.click())
+    const clip = await p.locator('.jj-film video').elementHandle()
+    await expect.poll(() => clip.evaluate((el) => el.currentTime)).toBeGreaterThan(1.5)
+    const t = await clip.evaluate((el) => el.currentTime)
+    await p.getByRole('button', { name: 'Skip intro' }).tap()
+    await expect(p.locator('.jj-film,.jj-seal')).toHaveCount(0)
+    expect(await clip.evaluate((el) => el.paused && el.muted && !el.hasAttribute('src'))).toBe(true)
+    const audio = p.locator('main audio')
+    await expect(audio).toHaveJSProperty('paused', true)
+    await expect(audio).toHaveJSProperty('muted', true)
+    await expect.poll(() => p.locator('.jj-streaks i').count()).toBeGreaterThan(8)
+    const resume = p.getByLabel('Unmute shrine music')
+    await resume.tap()
+    await expect(audio).toHaveJSProperty('paused', false)
+    await expect.poll(() => audio.evaluate((el) => el.currentTime)).toBeGreaterThan(t - 1.34)
+    expect(await audio.evaluate((el) => el.currentTime)).toBeLessThan(t + 1)
+    await p.getByLabel('Mute shrine music', { exact: true }).tap()
+    await expect(audio).toHaveJSProperty('paused', true)
+    await expect(audio).toHaveJSProperty('muted', true)
+    const position = await audio.evaluate((el) => el.currentTime)
+    await p.waitForTimeout(260)
+    expect(await audio.evaluate((el) => el.currentTime)).toBeCloseTo(position, 2)
+    await resume.tap()
+    await expect.poll(() => audio.evaluate((el) => el.currentTime)).toBeGreaterThan(position)
+    await p.getByLabel('Themes', { exact: true }).tap()
+    await expect(audio).toHaveJSProperty('paused', true)
+    await expect(audio).toHaveJSProperty('muted', true)
+    await p.evaluate(() => {
+      location.hash = 'lily'
+    })
+    await expect(p.locator('.am-studio')).toBeVisible()
+    await expect(audio).toHaveCount(0)
+  } finally {
+    await p.close()
+  }
+})
+test('the phone hero covers the viewport as the browser bars recede', async ({ browser }) => {
+  const p = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 390, height: 660 },
+    reducedMotion: 'no-preference',
+  })
+  try {
+    await p.addInitScript(() => sessionStorage.setItem('am-visited', '1'))
+    await p.goto('/')
+    await p.locator('#skills').waitFor()
+    await p.evaluate(() => scrollTo(0, 830))
+    await p.setViewportSize({ width: 390, height: 790 })
+    await expect
+      .poll(() => p.locator('.studio-stage').evaluate((el) => el.getBoundingClientRect().bottom))
+      .toBeGreaterThanOrEqual(790)
+    await p.evaluate(() => scrollTo(0, 1510))
+    await expect
+      .poll(() => p.locator('#hero').evaluate((el) => el.getBoundingClientRect().bottom))
+      .toBeGreaterThan(789)
+  } finally {
+    await p.close()
+  }
+})

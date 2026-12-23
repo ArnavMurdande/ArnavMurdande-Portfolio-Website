@@ -45,7 +45,7 @@ Click the **four-square button** in the navbar or scroll past **Interests** to d
 | **Van Gogh** | [`/#impasto`](https://arnav-murdande-portfolio-website.vercel.app/#impasto) | Pick pigments, pause for animated brushstrokes, paint directly over the canvas, and enlarge your piece. Drawings save locally in your browser. |
 | **Mumbai** | [`/#mumbai`](https://arnav-murdande-portfolio-website.vercel.app/#mumbai) | Illustrated city transport, landmarks, Indian travel passes, and a timed cycling postman cameo. |
 | **Arcade** | [`/#arcade`](https://arnav-murdande-portfolio-website.vercel.app/#arcade) | Play **Vault Run** on the **AM Pocket** console under Side Quests — desktop supports mouse aim (with Pointer Lock & `Esc` pause), `WASD`, and `Space`; mobile expands with D-pad + `A` controls. |
-| **Jujutsu** | [`/#sorcery`](https://arnav-murdande-portfolio-website.vercel.app/#sorcery) | Choose the Jujutsu card for the short intro, or use this link to start at the shrine. Hold text or artwork to slash it. Scroll past Divine Flame to reveal Shibuya, then reselect the card to replay. The lower-left button controls the soundtrack. |
+| **Jujutsu** | [`/#sorcery`](https://arnav-murdande-portfolio-website.vercel.app/#sorcery) | Choose the Jujutsu card for the short intro, or use this link to start at the shrine. Hold text or artwork to slash it. Scroll past Divine Flame to reveal Shibuya, then reselect the card to replay. The soundtrack starts at 2:01. Skip and the end of the intro both mute and pause it. Tap the lower-left button to resume. |
 
 ---
 
@@ -79,7 +79,7 @@ Click the **four-square button** in the navbar or scroll past **Interests** to d
 ```text
 .
 ├── index.html              # Entry document & viewport configuration
-├── package.json            # Scripts & dependencies (v11.0.0)
+├── package.json            # Scripts & dependencies
 ├── vite.config.js          # Vite dev (5177) and preview (4177) configuration
 ├── playwright.config.js    # End-to-end Chromium test runner config
 ├── public/                 # Static art, 3D meshes (.bin), fonts & downloadable résumé PDF
@@ -164,6 +164,7 @@ Restart Vite or rebuild after changing it. Do **not** place private tokens or AP
 ## Deployment
 
 - **Vercel (Primary):** Automatically builds the `main` branch on [GitHub](https://github.com/ArnavMurdande/ArnavMurdande-Portfolio-Website) using `npm run build` and serves `dist` at [`arnav-murdande-portfolio-website.vercel.app`](https://arnav-murdande-portfolio-website.vercel.app/).
+- **Cloudflare Pages (Optional Direct Upload):** Run `npm run package` and upload the generated `Arnav-Portfolio.zip` under **Workers & Pages → Create application → Pages → Direct Upload**. Review `public/Arnav Murdande Resume.pdf` before publishing since contact details inside the PDF are publicly downloadable.
 
 ---
 

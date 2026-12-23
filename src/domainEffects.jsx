@@ -11,6 +11,9 @@ export function Slashes() {
       if (document.hidden) return
       const stroke = document.createElement('i')
       stroke.style.top = Math.random() * 100 + '%'
+      stroke.style.left = Math.random() * 100 + '%'
+      stroke.style.width = 6 + Math.random() * 20 + 'vmax'
+      stroke.style.animationDuration = 280 + Math.random() * 245 + 'ms'
       stroke.style.setProperty('--cut', (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 51) + 'deg')
       stroke.style.setProperty(
         '--ink',
@@ -19,8 +22,14 @@ export function Slashes() {
       stroke.onanimationend = () => stroke.remove()
       layer.append(stroke)
     }
-    strike()
-    const id = setInterval(strike, 410)
+    // Scatter short cuts in small bursts. Only the current half-second stays mounted.
+    const burst = () => {
+      strike()
+      strike()
+      strike()
+    }
+    burst()
+    const id = setInterval(burst, 55)
     return () => clearInterval(id)
   }, [])
   return <div className="jj-streaks" aria-hidden="true" ref={ref} />

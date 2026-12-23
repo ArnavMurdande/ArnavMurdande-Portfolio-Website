@@ -50,6 +50,7 @@ html:has(.theme-sorcery:is([data-ending='burn'], [data-ending='reveal'])) {
   touch-action: none;
 }
 .jj-film :is(video, img) {
+  pointer-events: none;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -86,6 +87,7 @@ html:has(.theme-sorcery:is([data-ending='burn'], [data-ending='reveal'])) {
 .jj-play {
   position: fixed;
   bottom: max(clamp(12px, 2vw, 32px), env(safe-area-inset-bottom));
+  touch-action: manipulation;
   background: #0e0a09b8;
   border: 1px solid #f5dfce66;
   border-radius: 50px;
@@ -101,7 +103,7 @@ html:has(.theme-sorcery:is([data-ending='burn'], [data-ending='reveal'])) {
   font: 600 12px/1.2 monospace;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  right: var(--edge);
+  right: max(var(--edge), env(safe-area-inset-right));
 }
 .jj-play {
   position: relative;

@@ -9,6 +9,16 @@ export default function DomainIntro({ frame, finish }) {
   const film = useRef()
   const [muted, mute] = useState(false)
   const [waiting, wait] = useState(false)
+  const closed = useRef(false)
+  function finishIntro() {
+    if (closed.current) return
+    closed.current = true
+    const el = film.current
+    el.muted = true
+    el.pause()
+    // The zoom is silent. Both film encodes then play 12.1 s of the trimmed track.
+    finish(Math.max(0, Math.min(12.1, el.currentTime - 1.333)))
+  }
   function play() {
     const video = film.current
     video
@@ -23,11 +33,20 @@ export default function DomainIntro({ frame, finish }) {
       : '/domain/expansion.webm'
     play()
     const close = (e) => {
-      if (e.key === 'Escape') finish()
+      if (e.key === 'Escape') finishIntro()
     }
+    const hide = () => {
+      if (document.hidden) finishIntro()
+    }
+    window.addEventListener('pagehide', finishIntro)
+    document.addEventListener('visibilitychange', hide)
     window.addEventListener('keydown', close)
     return () => {
+      closed.current = true
+      window.removeEventListener('pagehide', finishIntro)
+      document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('keydown', close)
+      el.muted = true
       el.pause()
       el.removeAttribute('src')
       el.load()
@@ -35,7 +54,14 @@ export default function DomainIntro({ frame, finish }) {
   }, [])
   return (
     <div className="jj-film" role="dialog" aria-label="Domain expansion" aria-modal="true">
-      <video playsInline ref={film} onEnded={finish} onError={finish} muted={muted} disablePictureInPicture />
+      <video
+        playsInline
+        ref={film}
+        onEnded={finishIntro}
+        onError={finishIntro}
+        muted={muted}
+        disablePictureInPicture
+      />
       {!reduced() && (
         <img
           alt=""
@@ -57,7 +83,7 @@ export default function DomainIntro({ frame, finish }) {
       >
         {muted ? <VolumeX /> : <Volume2 />}
       </button>
-      <button autoFocus className="jj-skip" onClick={finish}>
+      <button autoFocus className="jj-skip" onClick={finishIntro}>
         Skip intro ↗
       </button>
     </div>

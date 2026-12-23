@@ -454,11 +454,11 @@
     font-size: 4.75cqw;
   }
   .cover-lily :is(.bloom, img) {
-    width: min(108cqw, 63cqh);
-    height: min(110cqw, 61cqh);
+    width: min(105cqw, 57cqh);
+    height: min(107cqw, 56cqh);
     right: 50%;
     transform: translateX(50%);
-    top: 8%;
+    top: 7%;
     mask-image: linear-gradient(#000 74%, transparent 99%);
   }
 }
@@ -469,14 +469,23 @@
 }
 /* Keep the stage dimensions stable while mobile browser chrome slides away. */
 @media (max-aspect-ratio: 1/1) {
+  /* Some mobile browsers report a larger viewport only after hiding the toolbar.
+     Borrow that height from the hold below the hero, keeping every chapter fixed. */
+  .theme-lily main {
+    --studio-extra: max(0px, 100dvh - var(--studio-screen, 100lvh));
+    --stage-height: calc(var(--studio-screen, 100lvh) + var(--studio-extra));
+  }
+  .theme-lily main > :is(.entrance, .cover-lily) {
+    margin-bottom: calc(-1 * var(--studio-extra));
+  }
   .theme-lily .entrance {
     --travel: calc(100 * var(--studio-unit, 1svh));
     top: calc(-1 * var(--travel));
-    height: calc(var(--studio-screen, 100lvh) + var(--travel));
+    height: calc(var(--stage-height) + var(--travel));
   }
   .theme-lily main > .cover-lily,
   .theme-lily .studio-stage {
-    height: var(--studio-screen, 100lvh);
+    height: var(--stage-height);
   }
   .theme-lily .machine {
     top: 0;
@@ -507,6 +516,6 @@
     --travel: calc(225 * var(--studio-unit, 1svh));
   }
   .theme-lily main > :is(.entrance, .cover-lily) {
-    margin-bottom: calc(95 * var(--studio-unit, 1svh));
+    margin-bottom: calc(95 * var(--studio-unit, 1svh) - var(--studio-extra));
   }
 }

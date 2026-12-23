@@ -14,5 +14,5 @@ export default defineConfig({
     reuseExistingServer: false,
   },
   reporter: 'list',
-  outputDir: process.env.TEMP ? process.env.TEMP + '/am-v11-check' : './test-results',
+  outputDir: process.env.TEMP ? process.env.TEMP + '/am-portfolio-check' : './test-results',
 })

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import '@fontsource/caveat/latin-600.css'
@@ -29,11 +29,13 @@ function App() {
             document.querySelector('.studio-stage').offsetHeight,
         )
       : moveTo(0)
+  const scoreOffset = useRef(0)
   const [film, setFilm] = useState(null)
   const [ending, setEnding] = useState('ready')
   const shrine = theme === 'sorcery'
   const locked = Boolean(film) || ending === 'burn' || ending === 'reveal'
   function select(id, frame = null) {
+    scoreOffset.current = 0
     setFilm(id === 'sorcery' ? frame : null)
     setEnding('ready')
     setAtEnd(false)
@@ -58,10 +60,19 @@ function App() {
   const Content = theme === 'lily' ? Studio : ['arcade', 'race'].includes(theme) ? Play : Worlds
   return (
     <div className={'portfolio theme-' + theme} data-ending={shrine ? ending : undefined}>
-      {film && <DomainIntro key={'film-' + revision} frame={film} finish={() => setFilm(null)} />}
+      {film && (
+        <DomainIntro
+          key={'film-' + revision}
+          frame={film}
+          finish={(seconds) => {
+            scoreOffset.current = seconds
+            setFilm(null)
+          }}
+        />
+      )}
       <Welcome />
       <Dock show={docked && !grid && !atEnd && !locked} openGrid={() => setGrid(true)} home={home} />
-      {!film && <Music />}
+      {!film && (!shrine || ending === 'ready') && <Music key={shrine ? 'shrine' : 'site'} />}
       <main key={revision} inert={grid || Boolean(film)} className={atEnd ? 'leaving' : ''}>
         {shrine ? null : intro ? (
           <Entrance showDock={showDock} openGrid={() => setGrid(true)} />
@@ -71,6 +82,7 @@ function App() {
         <Suspense fallback={<div className="loading">Opening {themes[theme]}…</div>}>
           <Content
             theme={theme}
+            scoreOffset={scoreOffset.current}
             ending={ending}
             setEnding={setEnding}
             blocked={grid || Boolean(film) || atEnd}

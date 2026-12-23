@@ -153,7 +153,7 @@ export function Entrance({ showDock, openGrid }) {
       startY,
       lift,
       docked
-    const update = (now = performance.now()) => {
+    const update = (now = performance.now(), restore) => {
       frame = 0
       const target = clamp(scrollY / travel)
       if (target === last) return
@@ -166,8 +166,8 @@ export function Entrance({ showDock, openGrid }) {
         scrollY <= 0 ||
         Math.abs(target - last) < 0.001
       const smoothing = portrait.matches ? 82 : 48
-      const p = instant ? target : last + (target - last) * (1 - Math.exp(-delta / smoothing))
-      if (!instant) frame = requestAnimationFrame(update)
+      const p = restore ?? (instant ? target : last + (target - last) * (1 - Math.exp(-delta / smoothing)))
+      if (p !== target) frame = requestAnimationFrame(update)
       const prev = last
       last = p
       const zoom = quiet.matches ? +(p > 0.45) : p * p * (3 - 2 * p)
@@ -177,13 +177,15 @@ export function Entrance({ showDock, openGrid }) {
         const gap = 1 - zoom
         machine.style.transform =
           'translate3d(0,' +
-          lift * gap +
+          lift * clamp(1 - p * 3) +
           'px,0) scale(' +
           (zoom + startX * gap) +
           ',' +
           (zoom + startY * gap) +
           ')'
-        screen.style.borderRadius = 13 * gap + '% / ' + 6 * gap + '%'
+        // Keep the glass inside the curved bezel until it reaches the edges.
+        const curve = clamp(gap * 5)
+        screen.style.borderRadius = 13 * curve + '% / ' + 6 * curve + '%'
       } else el.style.setProperty('--zoom', zoom)
       if (p <= 0.25 || prev <= 0.25) el.style.setProperty('--hint', clamp(1 - p * 4))
       if (p >= 0.78 || prev >= 0.78 || prev < 0) el.style.setProperty('--enter', clamp((p - 0.78) * 5))
@@ -200,6 +202,7 @@ export function Entrance({ showDock, openGrid }) {
     function measure() {
       const h = stage.offsetHeight,
         w = stage.offsetWidth
+      const previousTravel = travel
       travel = Math.max(1, el.offsetHeight - h)
       if (portrait.matches) {
         const small = travel / (quiet.matches ? 1 : 2.25)
@@ -212,8 +215,15 @@ export function Entrance({ showDock, openGrid }) {
         screen.style.borderRadius = ''
       }
       cancelAnimationFrame(frame)
-      last = -1
-      update()
+      // A toolbar resize should reapply the current transform without skipping the zoom.
+      if (portrait.matches && last >= 0 && Math.abs(previousTravel - travel) <= 1) {
+        const current = last
+        last = -1
+        update(performance.now(), current)
+      } else {
+        last = -1
+        update()
+      }
     }
     measure()
     const observer = new ResizeObserver(measure)

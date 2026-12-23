@@ -67,32 +67,58 @@ function Portrait({ id, index }) {
   )
 }
 
-function Score() {
+function Score({ offset, blocked }) {
   const player = useRef()
   const [playing, set] = useState(false)
-  useEffect(() => {
+  function silence() {
     const audio = player.current
+    if (!audio) return
+    audio.muted = true
+    audio.pause()
+    set(false)
+  }
+  useLayoutEffect(() => {
+    const audio = player.current
+    const hide = () => {
+      if (document.hidden) silence()
+    }
+    document.addEventListener('visibilitychange', hide)
+    window.addEventListener('pagehide', silence)
     return () => {
+      document.removeEventListener('visibilitychange', hide)
+      window.removeEventListener('pagehide', silence)
+      audio.muted = true
       audio.pause()
       audio.removeAttribute('src')
       audio.load()
     }
   }, [])
+  useLayoutEffect(() => {
+    if (blocked) silence()
+  }, [blocked])
   function toggle() {
     const audio = player.current
-    if (!audio.paused) {
-      audio.pause()
-      return
-    }
+    if (blocked || document.hidden || !audio.paused) return silence()
     if (!audio.src) {
       audio.src = '/domain/score.m4a'
-      audio.currentTime = 12
+      audio.currentTime = offset
     }
-    audio.play().catch(() => set(false))
+    audio.muted = false
+    set(true)
+    audio.play().catch(() => {
+      if (audio.paused) silence()
+    })
   }
   return (
     <>
-      <audio ref={player} preload="none" loop onPlay={() => set(true)} onPause={() => set(false)} />
+      <audio
+        ref={player}
+        preload="none"
+        muted={!playing}
+        onPause={(event) => {
+          if (event.currentTarget.paused) silence()
+        }}
+      />
       <button
         aria-label={playing ? 'Mute shrine music' : 'Unmute shrine music'}
         title={playing ? 'Mute shrine music' : 'Unmute shrine music'}
@@ -114,7 +140,6 @@ function Shrine() {
           <span>領域展開</span>
           <span>伏魔御廚子</span>
         </div>
-        <img className="jj-seal" alt="Malevolent Shrine hand sign" src="/domain/seal.webp" />
         <div className="jj-name">
           <h1>{PROFILE.fullName}</h1>
           <p>{PROFILE.role}</p>
@@ -229,7 +254,7 @@ function Chapter({ chapter, n, Record }) {
   )
 }
 
-export default function Domain({ chapters, Record, ending, setEnding, blocked }) {
+export default function Domain({ chapters, Record, ending, setEnding, blocked, scoreOffset }) {
   const root = useRef(),
     rail = useRef()
   const live = ending === 'ready'
@@ -288,7 +313,7 @@ export default function Domain({ chapters, Record, ending, setEnding, blocked })
       )}
       {live && (
         <div hidden={blocked}>
-          <Score />
+          <Score offset={scoreOffset} blocked={blocked} />
         </div>
       )}
       {ending === 'burn' && <Fire onWhite={() => setEnding('reveal')} />}
